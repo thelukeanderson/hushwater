@@ -1,0 +1,132 @@
+{
+  "5": {
+    "file": "audio/session-05.m4a",
+    "duration": 300.0,
+    "phases": [
+      {
+        "name": "Arrive",
+        "at": 0.0
+      },
+      {
+        "name": "Settle",
+        "at": 65.67
+      },
+      {
+        "name": "Breathe",
+        "at": 98.45
+      },
+      {
+        "name": "Rest",
+        "at": 201.06
+      },
+      {
+        "name": "Return",
+        "at": 253.61
+      }
+    ]
+  },
+  "10": {
+    "file": "audio/session-10.m4a",
+    "duration": 600.0,
+    "phases": [
+      {
+        "name": "Arrive",
+        "at": 0.0
+      },
+      {
+        "name": "Settle",
+        "at": 77.77
+      },
+      {
+        "name": "Breathe",
+        "at": 228.22
+      },
+      {
+        "name": "Rest",
+        "at": 464.89
+      },
+      {
+        "name": "Return",
+        "at": 546.88
+      }
+    ]
+  },
+  "15": {
+    "file": "audio/session-15.m4a",
+    "duration": 900.0,
+    "phases": [
+      {
+        "name": "Arrive",
+        "at": 0.0
+      },
+      {
+        "name": "Settle",
+        "at": 80.54
+      },
+      {
+        "name": "Breathe",
+        "at": 264.28
+      },
+      {
+        "name": "Rest",
+        "at": 658.11
+      },
+      {
+        "name": "Return",
+        "at": 846.88
+      }
+    ]
+  },
+  "20": {
+    "file": "audio/session-20.m4a",
+    "duration": 1200.0,
+    "phases": [
+      {
+        "name": "Arrive",
+        "at": 0.0
+      },
+      {
+        "name": "Settle",
+        "at": 83.46
+      },
+      {
+        "name": "Breathe",
+        "at": 302.13
+      },
+      {
+        "name": "Rest",
+        "at": 905.69
+      },
+      {
+        "name": "Return",
+        "at": 1146.88
+      }
+    ]
+  },
+  "30": {
+    "file": "audio/session-30.m4a",
+    "duration": 1800.0,
+    "phases": [
+      {
+        "name": "Arrive",
+        "at": 0.0
+      },
+      {
+        "name": "Settle",
+        "at": 89.44
+      },
+      {
+        "name": "Breathe",
+        "at": 379.87
+      },
+      {
+        "name": "Rest",
+        "at": 1398.06
+      },
+      {
+        "name": "Return",
+        "at": 1746.88
+      }
+    ]
+  }
+}

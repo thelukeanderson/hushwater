@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hushwater · Guided meditation</title>
+<meta name="description" content="A small, free guided meditation: pick a length, press begin, breathe.">
+<meta name="theme-color" content="#0f2427">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hushwater">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+:root{
+  --night:#0f2427; --deep:#163437; --tide:#1f4548; --line:rgba(233,240,234,.14);
+  --ink:#e9f0ea; --muted:#a3b8b2; --sand:#ecd3ad; --sand-ink:#2a2116; --sage:#a9d3c2;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,ui-serif,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--tide),var(--night) 70%) fixed,var(--night);
+  color:var(--ink);font:17px/1.5 var(--sans);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible+span,a:focus-visible{outline:2px solid var(--sand);outline-offset:3px}
+
+.screen{min-height:100%;min-height:100dvh;display:flex;flex-direction:column;
+  padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));
+  max-width:520px;margin:0 auto}
+
+/* ---------- home ---------- */
+.brand{display:flex;align-items:center;gap:10px;font:600 1rem/1 var(--sans);letter-spacing:.04em;color:var(--muted)}
+.brand svg{width:26px;height:26px}
+.hello{margin:36px 0 4px;font:400 2.1rem/1.15 var(--serif);text-wrap:balance}
+.lede{margin:0;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:28px 0 8px}
+.stat{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.stat b{display:block;font:500 1.6rem/1.1 var(--serif);font-variant-numeric:tabular-nums}
+.stat span{font-size:.78rem;color:var(--muted)}
+fieldset{border:0;margin:26px 0 0;padding:0;min-width:0}
+legend{padding:0;margin-bottom:10px;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.chips{display:grid;gap:8px}
+.chips.len{grid-template-columns:repeat(5,1fr)}
+.chips.amb{grid-template-columns:repeat(4,1fr)}
+.chip{position:relative;display:block}
+.chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chip span{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:56px;padding:8px 4px;
+  border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);text-align:center;line-height:1.1;
+  transition:background .2s,border-color .2s,color .2s}
+.chips.len .chip span{min-height:72px}
+.chip b{font:500 1.5rem/1 var(--serif)}
+.chip small{font-size:.72rem;color:var(--muted);margin-top:4px}
+.chip input:checked+span{background:var(--sand);border-color:var(--sand);color:var(--sand-ink)}
+.chip input:checked+span small{color:rgba(42,33,22,.7)}
+.amb .chip span{font-size:.9rem}
+.spacer{flex:1;min-height:28px}
+.primary{display:block;width:100%;min-height:58px;border:0;border-radius:999px;background:var(--sand);color:var(--sand-ink);
+  font-weight:650;font-size:1.08rem;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.primary:active{transform:scale(.985)}
+.foot{margin-top:16px;text-align:center;font-size:.82rem;color:var(--muted)}
+.linkish{background:none;border:0;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px}
+
+/* ---------- player ---------- */
+#player{align-items:center;text-align:center}
+.topbar{width:100%;display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.icon-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.04);
+  display:grid;place-items:center;cursor:pointer}
+.icon-btn svg{width:18px;height:18px}
+.len-label{font-size:.85rem;color:var(--muted);letter-spacing:.06em}
+.stage{flex:1;display:grid;place-items:center;width:100%;min-height:300px}
+.orb-wrap{position:relative;width:min(74vw,320px);aspect-ratio:1}
+.ring{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:2.5}
+.ring .track{stroke:var(--line)}
+.ring .fill{stroke:var(--sand);stroke-linecap:round;transition:stroke-dashoffset .4s linear}
+.orb{position:absolute;inset:16%;border-radius:50%;
+  background:radial-gradient(circle at 38% 34%,#d9efe5 0%,var(--sage) 38%,#5f9e90 75%,#3f7a70 100%);
+  box-shadow:0 0 60px rgba(169,211,194,.35),inset 0 -10px 30px rgba(15,36,39,.25);
+  animation:breathe 11s ease-in-out infinite;animation-play-state:paused}
+.playing .orb{animation-play-state:running}
+@keyframes breathe{0%,100%{transform:scale(.86)}45%,55%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.orb{animation:none}}
+.phase{margin:6px 0 2px;font:400 1.7rem/1.2 var(--serif);min-height:2.1rem}
+.remaining{color:var(--muted);font-variant-numeric:tabular-nums;min-height:1.5rem}
+.controls{display:flex;justify-content:center;margin:22px 0 8px}
+.play{width:78px;height:78px;border-radius:50%;border:0;background:var(--sand);color:var(--sand-ink);display:grid;place-items:center;cursor:pointer}
+.play svg{width:28px;height:28px}
+.play:disabled{opacity:.5}
+.msg{color:var(--muted);font-size:.9rem;min-height:1.4rem;margin:0}
+
+/* ---------- sheets & done ---------- */
+.sheet{position:fixed;inset:0;background:rgba(5,14,15,.6);display:flex;align-items:flex-end;justify-content:center;z-index:10;
+  padding:0 max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.sheet .card{width:100%;max-width:500px;background:var(--deep);border:1px solid var(--line);border-radius:24px;padding:22px;max-height:85dvh;overflow:auto}
+.sheet h2{margin:0 0 6px;font:400 1.5rem/1.2 var(--serif)}
+.sheet p{margin:0 0 14px;color:var(--muted)}
+.sheet .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.ghost{min-height:54px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font-weight:600}
+.sheet .primary{box-shadow:none;min-height:54px}
+.credits{font-size:.88rem;color:var(--muted)}
+.credits h3{color:var(--ink);font-size:.95rem;margin:16px 0 4px}
+.credits a{color:var(--sand)}
+#done{align-items:center;justify-content:center;text-align:center}
+#done .orb-wrap{width:140px;margin-bottom:18px}
+#done .orb{inset:0;animation:none}
+#done h1{margin:0 0 6px;font:400 2.2rem/1.15 var(--serif)}
+#done .stats{width:100%}
+</style>
+</head>
+<body>
+
+<!-- ===== Home ===== -->
+<main id="home" class="screen">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#1f4548"/><circle cx="16" cy="13" r="6.5" fill="#a9d3c2"/><path d="M5 21c3.5-2.6 7.5-2.6 11 0s7.5 2.6 11 0" fill="none" stroke="#ecd3ad" stroke-width="2" stroke-linecap="round"/></svg>
+    Hushwater
+  </div>
+  <h1 class="hello" id="hello">Hello.</h1>
+  <p class="lede">Take a few minutes for yourself. Sit comfortably, press begin, and follow along.</p>
+
+  <div class="stats" aria-label="Your practice">
+    <div class="stat"><b id="s-streak">0</b><span>day streak</span></div>
+    <div class="stat"><b id="s-minutes">0</b><span>minutes</span></div>
+    <div class="stat"><b id="s-sessions">0</b><span>sessions</span></div>
+  </div>
+
+  <fieldset>
+    <legend>How long?</legend>
+    <div class="chips len" id="lengths">
+      <label class="chip"><input type="radio" name="len" value="5"><span><b>5</b><small>min</small></span></label>
+      <label class="chip"><input type="radio" name="len" value="10" checked><span><b>10</b><small>min</small></span></label>
+      <label class="chip"><input type="radio" name="len" value="15"><span><b>15</b><small>min</small></span></label>
+      <label class="chip"><input type="radio" name="len" value="20"><span><b>20</b><small>min</small></span></label>
+      <label class="chip"><input type="radio" name="len" value="30"><span><b>30</b><small>min</small></span></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Background sound</legend>
+    <div class="chips amb" id="ambience">
+      <label class="chip"><input type="radio" name="amb" value="none" checked><span>Silence</span></label>
+      <label class="chip"><input type="radio" name="amb" value="rain"><span>Rain</span></label>
+      <label class="chip"><input type="radio" name="amb" value="ocean"><span>Ocean</span></label>
+      <label class="chip"><input type="radio" name="amb" value="drone"><span>Hum</span></label>
+    </div>
+  </fieldset>
+
+  <div class="spacer"></div>
+  <button class="primary" id="begin" type="button">Begin · 10 min</button>
+  <div class="foot">Headphones recommended. <button class="linkish" id="about-btn" type="button">About &amp; credits</button></div>
+</main>
+
+<!-- ===== Player ===== -->
+<main id="player" class="screen" hidden>
+  <div class="topbar">
+    <button class="icon-btn" id="close" type="button" aria-label="End session">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <span class="len-label" id="len-label">10 MIN</span>
+    <span style="width:44px"></span>
+  </div>
+  <div class="stage">
+    <div>
+      <div class="orb-wrap">
+        <svg class="ring" viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="track" cx="50" cy="50" r="48"/>
+          <circle class="fill" id="ring" cx="50" cy="50" r="48" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="1000"/>
+        </svg>
+        <div class="orb"></div>
+      </div>
+      <p class="phase" id="phase" aria-live="polite">Arrive</p>
+      <div class="remaining" id="remaining">10:00 left</div>
+    </div>
+  </div>
+  <div class="controls">
+    <button class="play" id="play" type="button" aria-label="Pause">
+      <svg id="ico-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+      <svg id="ico-play" viewBox="0 0 24 24" fill="currentColor" hidden><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+    </button>
+  </div>
+  <p class="msg" id="msg"></p>
+</main>
+
+<!-- ===== Done ===== -->
+<main id="done" class="screen" hidden>
+  <div class="orb-wrap"><div class="orb"></div></div>
+  <h1>Well done.</h1>
+  <p class="lede" id="done-text">You sat for 10 minutes.</p>
+  <div class="stats">
+    <div class="stat"><b id="d-streak">0</b><span>day streak</span></div>
+    <div class="stat"><b id="d-minutes">0</b><span>minutes</span></div>
+    <div class="stat"><b id="d-sessions">0</b><span>sessions</span></div>
+  </div>
+  <div class="spacer" style="flex:0;min-height:24px"></div>
+  <button class="primary" id="done-btn" type="button">Done</button>
+</main>
+
+<!-- ===== Sheets ===== -->
+<div class="sheet" id="end-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="end-title">
+  <div class="card">
+    <h2 id="end-title">End this session?</h2>
+    <p>It's fine to stop early. Only finished sessions count towards your stats.</p>
+    <div class="row">
+      <button class="ghost" id="end-yes" type="button">End</button>
+      <button class="primary" id="end-no" type="button">Keep going</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="about-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="about-title">
+  <div class="card credits">
+    <h2 id="about-title">About Hushwater</h2>
+    <p>A small, free guided meditation. No account, no tracking. Your streak and minutes are stored only in this browser.</p>
+    <h3>Voice</h3>
+    Narration is synthesised with <a href="https://github.com/OHF-Voice/piper1-gpl" rel="noopener">Piper</a> using the
+    “cori” voice model by Bryce Beattie, trained on public-domain recordings from <a href="https://librivox.org" rel="noopener">LibriVox</a>.
+    Voice models from <a href="https://huggingface.co/rhasspy/piper-voices" rel="noopener">rhasspy/piper-voices</a> (MIT).
+    <h3>Words, bells &amp; sounds</h3>
+    The meditation script is original to Hushwater. The bells and background sounds are generated in code; no samples are used.
+    <h3>Not medical advice</h3>
+    Meditation isn't a substitute for professional care. If anything feels overwhelming, open your eyes and stop.
+    <div class="row" style="grid-template-columns:1fr;margin-top:18px">
+      <button class="primary" id="about-close" type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+<script src="stats.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var PREFS = 'hushwater.prefs.v1';
+  var store = window.localStorage;
+  var manifest = null;
+  var session = null; // { minutes, audio, phases, finished }
+
+  // ---------- prefs & stats ----------
+  function loadPrefs() { try { return JSON.parse(store.getItem(PREFS)) || {}; } catch (e) { return {}; } }
+  function savePrefs(p) { try { store.setItem(PREFS, JSON.stringify(p)); } catch (e) { } }
+  function chosen(name) { return document.querySelector('input[name="' + name + '"]:checked').value; }
+
+  function renderStats(prefix) {
+    var s = HushStats.load(store), now = new Date();
+    $(prefix + '-streak').textContent = HushStats.currentStreak(s, now);
+    $(prefix + '-minutes').textContent = s.minutes;
+    $(prefix + '-sessions').textContent = s.sessions;
+  }
+
+  function greet() {
+    var h = new Date().getHours();
+    $('hello').textContent = h < 5 ? 'Still up?' : h < 12 ? 'Good morning.' : h < 18 ? 'Good afternoon.' : 'Good evening.';
+  }
+
+  function syncBegin() { $('begin').textContent = 'Begin · ' + chosen('len') + ' min'; }
+
+  (function restore() {
+    var p = loadPrefs();
+    ['len', 'amb'].forEach(function (name) {
+      var el = p[name] && document.querySelector('input[name="' + name + '"][value="' + p[name] + '"]');
+      if (el) el.checked = true;
+    });
+    syncBegin();
+  })();
+  document.addEventListener('change', function (e) {
+    if (e.target.name === 'len' || e.target.name === 'amb') {
+      savePrefs({ len: chosen('len'), amb: chosen('amb') });
+      syncBegin();
+    }
+  });
+
+  var manifestReady = fetch('audio/sessions.json').then(function (r) { return r.json(); })
+    .then(function (m) { manifest = m; return m; }).catch(function () { return null; });
+
+  // ---------- screens ----------
+  function show(id) {
+    ['home', 'player', 'done'].forEach(function (s) { $(s).hidden = s !== id; });
+    window.scrollTo(0, 0);
+  }
+
+  // ---------- ambience (generated with Web Audio; no samples) ----------
+  var Amb = (function () {
+    var ctx = null, master = null, nodes = [];
+    var LEVEL = { rain: 0.22, ocean: 0.30, drone: 0.16 };
+
+    function noiseBuffer(kind) {
+      var len = ctx.sampleRate * 6, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+      var last = 0;
+      for (var i = 0; i < len; i++) {
+        var w = Math.random() * 2 - 1;
+        if (kind === 'brown') { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w;
+      }
+      // cross-fade the loop point so the repeat is seamless
+      var f = Math.floor(ctx.sampleRate * 0.25);
+      for (var j = 0; j < f; j++) { var a = j / f; d[j] = d[j] * a + d[len - f + j] * (1 - a); }
+      return buf;
+    }
+    function src(kind) {
+      var s = ctx.createBufferSource(); s.buffer = noiseBuffer(kind); s.loop = true;
+      s.loopEnd = s.buffer.duration - 0.25; nodes.push(s); return s;
+    }
+    function filter(type, freq, q) { var f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; if (q) f.Q.value = q; return f; }
+    function lfo(rate, depth, target) {
+      var o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = rate; g.gain.value = depth;
+      o.connect(g); g.connect(target); nodes.push(o); return o;
+    }
+
+    var builders = {
+      rain: function (out) {
+        var hiss = src('white'), hp = filter('highpass', 900), lp = filter('lowpass', 7500), g = ctx.createGain();
+        g.gain.value = 0.35; hiss.connect(hp); hp.connect(lp); lp.connect(g); g.connect(out);
+        var body = src('brown'), blp = filter('lowpass', 500), bg = ctx.createGain();
+        bg.gain.value = 0.6; body.connect(blp); blp.connect(bg); bg.connect(out);
+        lfo(0.13, 0.08, g.gain);
+      },
+      ocean: function (out) {
+        var n = src('brown'), lp = filter('lowpass', 700), swell = ctx.createGain();
+        swell.gain.value = 0.55; n.connect(lp); lp.connect(swell); swell.connect(out);
+        lfo(0.075, 0.45, swell.gain);
+        lfo(0.075, 350, lp.frequency);
+        var foam = src('white'), hp = filter('bandpass', 2500, 0.6), fg = ctx.createGain();
+        fg.gain.value = 0.03; foam.connect(hp); hp.connect(fg); fg.connect(out);
+        lfo(0.075, 0.03, fg.gain);
+      },
+      drone: function (out) {
+        var lp = filter('lowpass', 520, 0.7); lp.connect(out);
+        [[110, 0.5], [110.35, 0.4], [164.8, 0.22], [220.2, 0.1]].forEach(function (p) {
+          var o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = p[0];
+          g.gain.value = p[1]; o.connect(g); g.connect(lp); nodes.push(o);
+        });
+        lfo(0.05, 160, lp.frequency);
+      }
+    };
+
+    return {
+      // Must be called from a tap: mobile browsers only allow audio to start from a user gesture.
+      start: function (kind) {
+        this.stop(0);
+        if (!builders[kind]) return;
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!ctx) ctx = new AC();
+        if (ctx.state === 'suspended') ctx.resume();
+        master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+        builders[kind](master);
+        var t = ctx.currentTime;
+        nodes.forEach(function (n) { n.start(t); });
+        master.gain.setValueAtTime(0, t);
+        master.gain.linearRampToValueAtTime(LEVEL[kind], t + 4);
+      },
+      pause: function () { if (ctx && ctx.state === 'running') ctx.suspend(); },
+      // iOS can leave the context 'interrupted' after a lock or a call, not just 'suspended'.
+      resume: function () { if (ctx && master && ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume(); },
+      stop: function (fade) {
+        if (!ctx || !master) return;
+        var t = ctx.currentTime, m = master, old = nodes;
+        fade = fade == null ? 3 : fade;
+        m.gain.cancelScheduledValues(t); m.gain.setValueAtTime(m.gain.value, t);
+        m.gain.linearRampToValueAtTime(0, t + fade);
+        old.forEach(function (n) { try { n.stop(t + fade + 0.05); } catch (e) { } });
+        setTimeout(function () { m.disconnect(); }, (fade + 0.2) * 1000);
+        nodes = []; master = null;
+        if (ctx.state === 'suspended') ctx.resume();
+      }
+    };
+  })();
+
+  // ---------- keep the screen awake while sitting ----------
+  var wake = null;
+  function keepAwake(on) {
+    if (on && 'wakeLock' in navigator && !wake && document.visibilityState === 'visible') {
+      navigator.wakeLock.request('screen').then(function (w) {
+        wake = w; w.addEventListener('release', function () { wake = null; });
+      }).catch(function () { });
+    } else if (!on && wake) { wake.release().catch(function () { }); wake = null; }
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && session && !session.audio.paused) { keepAwake(true); Amb.resume(); }
+  });
+
+  // ---------- session ----------
+  function fmt(sec) {
+    sec = Math.max(0, Math.ceil(sec));
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  function phaseAt(phases, t) {
+    var name = phases.length ? phases[0].name : '';
+    for (var i = 0; i < phases.length; i++) if (t >= phases[i].at) name = phases[i].name;
+    return name;
+  }
+
+  function setPlaying(playing) {
+    $('player').classList.toggle('playing', playing);
+    $('ico-pause').hidden = !playing;
+    $('ico-play').hidden = playing;
+    $('play').setAttribute('aria-label', playing ? 'Pause' : 'Play');
+    if ('mediaSession' in navigator) navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
+    keepAwake(playing);
+  }
+
+  function tick() {
+    if (!session) return;
+    var a = session.audio, dur = session.duration, t = a.currentTime || 0;
+    $('ring').setAttribute('stroke-dashoffset', String(1000 - 1000 * Math.min(1, t / dur)));
+    $('remaining').textContent = fmt(dur - t) + ' left';
+    var p = phaseAt(session.phases, t);
+    if ($('phase').textContent !== p) $('phase').textContent = p;
+  }
+
+  function begin() {
+    var minutes = Number(chosen('len')), amb = chosen('amb');
+    var entry = manifest && manifest[String(minutes)];
+    var file = entry ? entry.file : 'audio/session-' + (minutes < 10 ? '0' : '') + minutes + '.m4a';
+    var audio = new Audio(file);
+    audio.preload = 'auto';
+    session = {
+      minutes: minutes, audio: audio, finished: false,
+      duration: entry ? entry.duration : minutes * 60,
+      phases: entry ? entry.phases : [{ name: 'Breathe', at: 0 }]
+    };
+    $('len-label').textContent = minutes + ' MIN';
+    $('msg').textContent = '';
+    $('phase').textContent = session.phases[0].name;
+    show('player');
+    tick();
+    if (!entry) { // tapped before the session list arrived: fill in the phases when it does
+      var mine = session;
+      manifestReady.then(function (m) {
+        var e = m && m[String(minutes)];
+        if (e && session === mine) { mine.phases = e.phases; mine.duration = e.duration; tick(); }
+      });
+    }
+
+    audio.addEventListener('timeupdate', tick);
+    audio.addEventListener('playing', function () { $('msg').textContent = ''; setPlaying(true); });
+    audio.addEventListener('pause', function () { if (!session || session.audio !== audio) return; setPlaying(false); Amb.pause(); });
+    audio.addEventListener('play', function () { Amb.resume(); });
+    audio.addEventListener('waiting', function () { $('msg').textContent = 'Loading…'; });
+    audio.addEventListener('ended', finish);
+    audio.addEventListener('error', function () {
+      $('msg').textContent = "The audio couldn't load. Check your connection and try again.";
+      setPlaying(false);
+    });
+
+    if ('mediaSession' in navigator) {
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: minutes + '-minute meditation', artist: 'Hushwater',
+          artwork: [{ src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }]
+        });
+        navigator.mediaSession.setActionHandler('play', function () { audio.play(); });
+        navigator.mediaSession.setActionHandler('pause', function () { audio.pause(); });
+      } catch (e) { }
+    }
+
+    Amb.start(amb);
+    var p = audio.play();
+    if (p && p.catch) p.catch(function () { setPlaying(false); $('msg').textContent = 'Tap play to begin.'; });
+    timer = setInterval(tick, 500);
+  }
+  var timer = null;
+
+  function teardown() {
+    clearInterval(timer);
+    if (!session) return;
+    var a = session.audio;
+    session = null;
+    a.pause();
+    a.removeAttribute('src'); a.load();
+    Amb.stop();
+    setPlaying(false);
+    if ('mediaSession' in navigator) { try { navigator.mediaSession.metadata = null; } catch (e) { } }
+  }
+
+  function finish() {
+    if (!session || session.finished) return;
+    session.finished = true;
+    var minutes = session.minutes;
+    var stats = HushStats.recordSession(HushStats.load(store), minutes, new Date());
+    HushStats.save(store, stats);
+    teardown();
+    $('done-text').textContent = 'You sat for ' + minutes + ' minutes.' +
+      (stats.streak > 1 ? ' That\u2019s ' + stats.streak + ' days in a row.' : '');
+    renderStats('d');
+    show('done');
+  }
+
+  // ---------- wiring ----------
+  $('begin').addEventListener('click', begin);
+  $('play').addEventListener('click', function () {
+    if (!session) return;
+    if (session.audio.paused) session.audio.play().catch(function () { });
+    else session.audio.pause();
+  });
+  $('close').addEventListener('click', function () {
+    if (!session) return;
+    session.wasPlaying = !session.audio.paused;
+    session.audio.pause();
+    $('end-sheet').hidden = false;
+    $('end-no').focus();
+  });
+  $('end-no').addEventListener('click', function () {
+    $('end-sheet').hidden = true;
+    if (session && session.wasPlaying) session.audio.play().catch(function () { });
+  });
+  $('end-yes').addEventListener('click', function () {
+    $('end-sheet').hidden = true;
+    teardown();
+    renderStats('s'); greet(); show('home');
+  });
+  $('done-btn').addEventListener('click', function () { renderStats('s'); greet(); show('home'); });
+  $('about-btn').addEventListener('click', function () { $('about-sheet').hidden = false; $('about-close').focus(); });
+  $('about-close').addEventListener('click', function () { $('about-sheet').hidden = true; });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (!$('about-sheet').hidden) $('about-sheet').hidden = true;
+    else if (!$('end-sheet').hidden) $('end-no').click();
+  });
+
+  greet();
+  renderStats('s');
+  window.__hushwater = { session: function () { return session; } }; // read-only hook for tests.html
+})();
+</script>
+</body>
+</html>

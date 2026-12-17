@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hushwater tests</title>
+<style>
+body{font:14px/1.5 system-ui,sans-serif;margin:20px;background:#fff;color:#111}
+.pass{color:#18794e}.fail{color:#c62828}
+pre{white-space:pre-wrap;margin:2px 0 8px 20px;color:#c62828}
+iframe{width:390px;height:780px;border:1px solid #ccc;margin-top:16px}
+</style>
+</head>
+<body>
+<h1>Hushwater tests</h1>
+<div id="out"></div>
+<iframe id="app" title="app under test"></iframe>
+<script src="stats.js"></script>
+<script>
+'use strict';
+const tests = [];
+const test = (name, fn) => tests.push({ name, fn });
+function eq(a, b, msg) {
+  const A = JSON.stringify(a), B = JSON.stringify(b);
+  if (A !== B) throw new Error((msg ? msg + ': ' : '') + 'expected ' + B + ', got ' + A);
+}
+function ok(v, msg) { if (!v) throw new Error(msg || 'expected truthy'); }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function until(fn, ms = 8000, what = 'condition') {
+  const end = Date.now() + ms;
+  while (Date.now() < end) { if (fn()) return; await sleep(50); }
+  throw new Error('timed out waiting for ' + what);
+}
+const S = HushStats;
+const day = (y, m, d, h = 12) => new Date(y, m - 1, d, h);
+
+// ---------------- stats ----------------
+test('stats › dayKey uses the local calendar day and pads', () => {
+  eq(S.dayKey(day(2026, 3, 7)), '2026-03-07');
+  eq(S.dayKey(day(2026, 12, 31, 23)), '2026-12-31');
+  eq(S.dayKey(day(2027, 1, 1, 0)), '2027-01-01');
+});
+
+test('stats › daysBetween spans months, years and DST changes', () => {
+  eq(S.daysBetween('2026-02-28', '2026-03-01'), 1);
+  eq(S.daysBetween('2026-12-31', '2027-01-01'), 1);
+  eq(S.daysBetween('2026-03-07', '2026-03-09'), 2); // US clocks change on 8 March 2026
+  eq(S.daysBetween('2026-03-09', '2026-03-07'), -2);
+});
+
+test('stats › first session starts a streak of one', () => {
+  const s = S.recordSession(S.empty(), 10, day(2026, 5, 1));
+  eq(s, { sessions: 1, minutes: 10, streak: 1, best: 1, last: '2026-05-01' });
+});
+
+test('stats › a second sit on the same day adds minutes but not streak', () => {
+  let s = S.recordSession(S.empty(), 10, day(2026, 5, 1, 8));
+  s = S.recordSession(s, 5, day(2026, 5, 1, 21));
+  eq([s.sessions, s.minutes, s.streak], [2, 15, 1]);
+});
+
+test('stats › consecutive days grow the streak, including over midnight and new year', () => {
+  let s = S.recordSession(S.empty(), 5, day(2026, 12, 30, 23));
+  s = S.recordSession(s, 5, day(2026, 12, 31, 0));
+  s = S.recordSession(s, 5, day(2027, 1, 1, 7));
+  eq([s.streak, s.best], [3, 3]);
+});
+
+test('stats › a missed day resets the streak but keeps the best', () => {
+  let s = S.recordSession(S.empty(), 5, day(2026, 5, 1));
+  s = S.recordSession(s, 5, day(2026, 5, 2));
+  s = S.recordSession(s, 5, day(2026, 5, 4));
+  eq([s.streak, s.best, s.sessions], [1, 2, 3]);
+});
+
+test('stats › a clock set backwards restarts the streak instead of growing it', () => {
+  let s = S.recordSession(S.empty(), 5, day(2026, 5, 10));
+  s = S.recordSession(s, 5, day(2026, 5, 9));
+  eq(s.streak, 1);
+});
+
+test('stats › currentStreak survives yesterday and lapses after a missed day', () => {
+  const s = S.recordSession(S.recordSession(S.empty(), 5, day(2026, 5, 1)), 5, day(2026, 5, 2));
+  eq(S.currentStreak(s, day(2026, 5, 2)), 2);
+  eq(S.currentStreak(s, day(2026, 5, 3)), 2);
+  eq(S.currentStreak(s, day(2026, 5, 4)), 0);
+  eq(S.currentStreak(S.empty(), day(2026, 5, 4)), 0);
+});
+
+test('stats › load copes with missing, corrupt and hostile storage', () => {
+  const fake = v => ({ getItem: () => v, setItem() { } });
+  eq(S.load(fake(null)), S.empty());
+  eq(S.load(fake('not json')), S.empty());
+  eq(S.load(fake('{"sessions":-3,"minutes":"12","streak":2.7,"best":null,"last":"<b>"}')),
+    { sessions: 0, minutes: 12, streak: 2, best: 0, last: null });
+  eq(S.load({ getItem() { throw new Error('blocked'); } }), S.empty());
+  S.save({ setItem() { throw new Error('quota'); } }, S.empty()); // must not throw
+});
+
+// ---------------- app (in the iframe) ----------------
+const frame = document.getElementById('app');
+let W, D;
+async function openApp() {
+  frame.src = 'index.html?t=' + Date.now();
+  await new Promise(r => frame.onload = r);
+  W = frame.contentWindow; D = W.document;
+  await until(() => D.getElementById('begin'), 4000, 'app');
+}
+const $ = id => D.getElementById(id);
+const visible = id => !$(id).hidden;
+function pick(name, value) { const el = D.querySelector(`input[name="${name}"][value="${value}"]`); el.click(); }
+
+test('app › home shows stats, defaults and a begin label that follows the length', async () => {
+  localStorage.removeItem(S.KEY); localStorage.removeItem('hushwater.prefs.v1');
+  await openApp();
+  ok(visible('home') && !visible('player') && !visible('done'), 'home only');
+  eq($('s-sessions').textContent, '0');
+  eq($('begin').textContent, 'Begin · 10 min');
+  pick('len', '20');
+  eq($('begin').textContent, 'Begin · 20 min');
+});
+
+test('app › length and background choices are remembered', async () => {
+  localStorage.removeItem('hushwater.prefs.v1');
+  await openApp();
+  pick('len', '15'); pick('amb', 'ocean');
+  await openApp();
+  ok(D.querySelector('input[name="len"][value="15"]').checked, 'length kept');
+  ok(D.querySelector('input[name="amb"][value="ocean"]').checked, 'ambience kept');
+  eq($('begin').textContent, 'Begin · 15 min');
+});
+
+test('app › every session file in the manifest loads with the right length', async () => {
+  const m = await (await fetch('audio/sessions.json', { cache: 'no-store' })).json();
+  for (const min of [5, 10, 15, 20, 30]) {
+    const a = new Audio(m[min].file);
+    await new Promise((res, rej) => { a.onloadedmetadata = res; a.onerror = () => rej(new Error('cannot load ' + m[min].file)); });
+    ok(Math.abs(a.duration - min * 60) < 1.5, `${min} min file is ${a.duration}s`);
+  }
+});
+
+test('app › begin opens the player; ending early returns home without counting', async () => {
+  localStorage.removeItem(S.KEY);
+  await openApp();
+  pick('len', '5'); pick('amb', 'rain');
+  $('begin').click();
+  ok(visible('player') && !visible('home'), 'player shown');
+  eq($('len-label').textContent, '5 MIN');
+  await until(() => $('phase').textContent === 'Arrive', 4000, 'first phase');
+  ok(/^\d+:\d\d left$/.test($('remaining').textContent), 'remaining shown: ' + $('remaining').textContent);
+  $('close').click();
+  ok(visible('end-sheet'), 'confirm sheet');
+  $('end-yes').click();
+  ok(visible('home') && !visible('player'), 'back home');
+  eq(W.__hushwater.session(), null);
+  eq(S.load(localStorage).sessions, 0);
+});
+
+test('app › "keep going" closes the sheet and stays in the session', async () => {
+  await openApp();
+  $('begin').click();
+  $('close').click();
+  $('end-no').click();
+  ok(!visible('end-sheet') && visible('player'), 'still in player');
+  ok(W.__hushwater.session(), 'session alive');
+  $('close').click(); $('end-yes').click();
+});
+
+test('app › phase label follows the audio position', async () => {
+  await openApp();
+  pick('len', '10'); pick('amb', 'none');
+  $('begin').click();
+  const s = W.__hushwater.session();
+  await until(() => s.audio.readyState >= 1, 8000, 'metadata');
+  const ret = s.phases.find(p => p.name === 'Return').at;
+  s.audio.currentTime = ret + 1;
+  await until(() => $('phase').textContent === 'Return', 4000, 'Return phase');
+  $('close').click(); $('end-yes').click();
+});
+
+test('app › playing to the end records the session and shows the done screen', async () => {
+  localStorage.removeItem(S.KEY);
+  await openApp();
+  pick('len', '5'); pick('amb', 'drone');
+  $('begin').click();
+  const s = W.__hushwater.session();
+  await until(() => s.audio.readyState >= 1, 8000, 'metadata');
+  s.audio.currentTime = s.audio.duration - 0.6;
+  s.audio.play().catch(() => { });
+  await until(() => visible('done'), 10000, 'done screen');
+  eq($('done-text').textContent, 'You sat for 5 minutes.');
+  eq([$('d-streak').textContent, $('d-minutes').textContent, $('d-sessions').textContent], ['1', '5', '1']);
+  const saved = S.load(localStorage);
+  eq([saved.sessions, saved.minutes, saved.streak], [1, 5, 1]);
+  $('done-btn').click();
+  ok(visible('home'), 'home again');
+  eq($('s-minutes').textContent, '5');
+  localStorage.removeItem(S.KEY);
+});
+
+// ---------------- runner ----------------
+(async () => {
+  const out = document.getElementById('out'), results = [];
+  for (const t of tests) {
+    const t0 = performance.now();
+    try { await t.fn(); results.push({ name: t.name, ok: true, ms: Math.round(performance.now() - t0) }); }
+    catch (e) { results.push({ name: t.name, ok: false, err: String(e && e.stack || e), ms: Math.round(performance.now() - t0) }); }
+    const r = results[results.length - 1];
+    out.insertAdjacentHTML('beforeend', `<div class="${r.ok ? 'pass' : 'fail'}">${r.ok ? '✓' : '✗'} ${t.name}</div>` +
+      (r.ok ? '' : `<pre>${r.err.replace(/</g, '&lt;')}</pre>`));
+  }
+  const failed = results.filter(r => !r.ok).length;
+  out.insertAdjacentHTML('beforeend', `<p><b>${results.length - failed} passed, ${failed} failed</b></p>`);
+  localStorage.removeItem('hushwater.prefs.v1');
+  if (location.search.includes('ci')) {
+    fetch('/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(results) }).catch(() => { });
+  }
+})();
+</script>
+</body>
+</html>
