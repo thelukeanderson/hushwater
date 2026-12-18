@@ -11,8 +11,8 @@ Piper itself is used only as a build tool and is not part of this site.
 
 ## Script, bells and sounds
 
-- The meditation script in `tools/script.py` was written for Hushwater. It follows the general structure of breath-awareness meditation (settling, body scan, counting breaths, open awareness), which is a common tradition and not owned by anyone.
-- The bowl bells are synthesised in `tools/build_audio.py`, and the rain, ocean and hum backgrounds are generated in the browser with Web Audio. No recorded samples are used.
+- The four meditation scripts in `tools/script.py` were written for Hushwater. They follow general structures of meditation practice (settling, body scan, counting breaths, noting, open awareness, relaxation for sleep), which are common traditions and not owned by anyone.
+- The bowl bells are synthesised in `tools/build_audio.py`, and the rain, ocean and hum loops are synthesised from shaped noise and sine tones in `tools/ambience.py`. No recorded samples are used.
 - The icon and visual design are original.
 
 Hushwater is an independent project and is not affiliated with, or endorsed by, any meditation app or company.

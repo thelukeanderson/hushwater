@@ -98,55 +98,79 @@ test('stats › load copes with missing, corrupt and hostile storage', () => {
 
 // ---------------- app (in the iframe) ----------------
 const frame = document.getElementById('app');
+const PREFS = 'hushwater.prefs.v1';
 let W, D;
 async function openApp() {
   frame.src = 'index.html?t=' + Date.now();
   await new Promise(r => frame.onload = r);
   W = frame.contentWindow; D = W.document;
-  await until(() => D.getElementById('begin'), 4000, 'app');
+  await until(() => D.getElementById('begin') && W.__hushwater, 4000, 'app');
+  await W.__hushwater.ready;
 }
 const $ = id => D.getElementById(id);
 const visible = id => !$(id).hidden;
-function pick(name, value) { const el = D.querySelector(`input[name="${name}"][value="${value}"]`); el.click(); }
+function pick(name, value) { D.querySelector(`input[name="${name}"][value="${value}"]`).click(); }
+async function startSession(theme, len, amb) {
+  pick('theme', theme); pick('len', String(len)); pick('amb', amb);
+  $('begin').click();
+  const s = W.__hushwater.session();
+  await until(() => s.audio.readyState >= 1, 8000, 'session metadata');
+  return s;
+}
+function endSession() { $('close').click(); $('end-yes').click(); }
+let manifest;
 
-test('app › home shows stats, defaults and a begin label that follows the length', async () => {
-  localStorage.removeItem(S.KEY); localStorage.removeItem('hushwater.prefs.v1');
+test('app › home shows stats, defaults and a begin label that follows theme and length', async () => {
+  localStorage.removeItem(S.KEY); localStorage.removeItem(PREFS);
   await openApp();
+  manifest = await (await fetch('audio/sessions.json', { cache: 'no-store' })).json();
   ok(visible('home') && !visible('player') && !visible('done'), 'home only');
   eq($('s-sessions').textContent, '0');
-  eq($('begin').textContent, 'Begin · 10 min');
-  pick('len', '20');
-  eq($('begin').textContent, 'Begin · 20 min');
+  eq($('begin').textContent, 'Begin Calm · 10 min');
+  pick('len', '20'); pick('theme', 'sleep');
+  eq($('begin').textContent, 'Begin Sleep · 20 min');
 });
 
-test('app › length and background choices are remembered', async () => {
-  localStorage.removeItem('hushwater.prefs.v1');
+test('app › theme, length and background choices are remembered', async () => {
+  localStorage.removeItem(PREFS);
   await openApp();
-  pick('len', '15'); pick('amb', 'ocean');
+  pick('theme', 'focus'); pick('len', '15'); pick('amb', 'ocean');
   await openApp();
+  ok(D.querySelector('input[name="theme"][value="focus"]').checked, 'theme kept');
   ok(D.querySelector('input[name="len"][value="15"]').checked, 'length kept');
   ok(D.querySelector('input[name="amb"][value="ocean"]').checked, 'ambience kept');
-  eq($('begin').textContent, 'Begin · 15 min');
+  eq($('begin').textContent, 'Begin Focus · 15 min');
 });
 
-test('app › every session file in the manifest loads with the right length', async () => {
-  const m = await (await fetch('audio/sessions.json', { cache: 'no-store' })).json();
-  for (const min of [5, 10, 15, 20, 30]) {
-    const a = new Audio(m[min].file);
-    await new Promise((res, rej) => { a.onloadedmetadata = res; a.onerror = () => rej(new Error('cannot load ' + m[min].file)); });
-    ok(Math.abs(a.duration - min * 60) < 1.5, `${min} min file is ${a.duration}s`);
-  }
+test('app › an old "drone" background choice becomes "hum"', async () => {
+  localStorage.setItem(PREFS, JSON.stringify({ len: '10', amb: 'drone' }));
+  await openApp();
+  ok(D.querySelector('input[name="amb"][value="hum"]').checked, 'hum selected');
+});
+
+test('app › every session and background file loads with the right length', async () => {
+  const load = url => new Promise((res, rej) => {
+    const a = new Audio(url); a.onloadedmetadata = () => res(a.duration); a.onerror = () => rej(new Error('cannot load ' + url));
+  });
+  for (const [theme, t] of Object.entries(manifest.themes))
+    for (const [min, s] of Object.entries(t.sessions)) {
+      const d = await load(s.file);
+      ok(Math.abs(d - min * 60) < 1.5, `${theme} ${min} min file is ${d}s`);
+    }
+  for (const [name, levels] of Object.entries(manifest.ambience))
+    for (const url of Object.values(levels)) ok(Math.abs(await load(url) - 64) < 0.5, name + ' loop length');
 });
 
 test('app › begin opens the player; ending early returns home without counting', async () => {
   localStorage.removeItem(S.KEY);
   await openApp();
-  pick('len', '5'); pick('amb', 'rain');
-  $('begin').click();
+  await startSession('calm', 5, 'none');
   ok(visible('player') && !visible('home'), 'player shown');
-  eq($('len-label').textContent, '5 MIN');
-  await until(() => $('phase').textContent === 'Arrive', 4000, 'first phase');
+  eq($('len-label').textContent, 'Calm · 5 min');
+  eq($('phase').textContent, 'Arrive');
   ok(/^\d+:\d\d left$/.test($('remaining').textContent), 'remaining shown: ' + $('remaining').textContent);
+  ok(!visible('mixer'), 'no mixer with silence');
+  eq(W.__hushwater.ambience(), null);
   $('close').click();
   ok(visible('end-sheet'), 'confirm sheet');
   $('end-yes').click();
@@ -157,44 +181,106 @@ test('app › begin opens the player; ending early returns home without counting
 
 test('app › "keep going" closes the sheet and stays in the session', async () => {
   await openApp();
-  $('begin').click();
+  await startSession('calm', 10, 'none');
   $('close').click();
   $('end-no').click();
   ok(!visible('end-sheet') && visible('player'), 'still in player');
   ok(W.__hushwater.session(), 'session alive');
-  $('close').click(); $('end-yes').click();
+  endSession();
 });
 
-test('app › phase label follows the audio position', async () => {
+test('app › background sound loops at the saved level, and the mixer switches level', async () => {
+  localStorage.setItem(PREFS, JSON.stringify({ level: '1' }));
   await openApp();
-  pick('len', '10'); pick('amb', 'none');
-  $('begin').click();
-  const s = W.__hushwater.session();
-  await until(() => s.audio.readyState >= 1, 8000, 'metadata');
-  const ret = s.phases.find(p => p.name === 'Return').at;
-  s.audio.currentTime = ret + 1;
-  await until(() => $('phase').textContent === 'Return', 4000, 'Return phase');
-  $('close').click(); $('end-yes').click();
+  await startSession('ease', 10, 'rain');
+  const amb = W.__hushwater.ambience();
+  ok(amb && amb.loop, 'looping background player');
+  ok(amb.src.endsWith(manifest.ambience.rain['1']), 'soft level file: ' + amb.src);
+  ok(visible('mixer'), 'mixer shown');
+  eq($('mixer-label').textContent, 'Rain');
+  eq(D.querySelector('#mixer [aria-pressed=true]').textContent, 'Soft');
+  D.querySelector('#mixer [data-level="3"]').click();
+  ok(W.__hushwater.ambience().src.endsWith(manifest.ambience.rain['3']), 'loud level file');
+  eq(D.querySelector('#mixer [aria-pressed=true]').textContent, 'Loud');
+  eq(JSON.parse(localStorage.getItem(PREFS)).level, '3');
+  $('close').click();
+  await until(() => amb.paused, 3000, 'background to pause with the voice');
+  $('end-yes').click();
+  eq(W.__hushwater.ambience(), null);
+});
+
+test('app › each theme shows its own phases as the audio moves', async () => {
+  await openApp();
+  for (const [theme, last] of [['focus', 'Steady'], ['sleep', 'Drift']]) {
+    const s = await startSession(theme, 10, 'none');
+    const at = s.phases.find(p => p.name === last).at;
+    s.audio.currentTime = at + 1;
+    await until(() => $('phase').textContent === last, 4000, last + ' phase');
+    endSession();
+  }
 });
 
 test('app › playing to the end records the session and shows the done screen', async () => {
   localStorage.removeItem(S.KEY);
   await openApp();
-  pick('len', '5'); pick('amb', 'drone');
-  $('begin').click();
-  const s = W.__hushwater.session();
-  await until(() => s.audio.readyState >= 1, 8000, 'metadata');
+  const s = await startSession('calm', 5, 'hum');
   s.audio.currentTime = s.audio.duration - 0.6;
   s.audio.play().catch(() => { });
   await until(() => visible('done'), 10000, 'done screen');
+  eq($('done-title').textContent, 'Well done.');
   eq($('done-text').textContent, 'You sat for 5 minutes.');
   eq([$('d-streak').textContent, $('d-minutes').textContent, $('d-sessions').textContent], ['1', '5', '1']);
+  eq(W.__hushwater.ambience(), null);
   const saved = S.load(localStorage);
   eq([saved.sessions, saved.minutes, saved.streak], [1, 5, 1]);
   $('done-btn').click();
   ok(visible('home'), 'home again');
   eq($('s-minutes').textContent, '5');
+});
+
+test('app › finishing a sleep session says "Sleep well."', async () => {
+  await openApp();
+  const s = await startSession('sleep', 5, 'none');
+  s.audio.currentTime = s.audio.duration - 0.6;
+  s.audio.play().catch(() => { });
+  await until(() => visible('done'), 10000, 'done screen');
+  eq($('done-title').textContent, 'Sleep well.');
+  $('done-btn').click();
   localStorage.removeItem(S.KEY);
+});
+
+test('offline › a played session is saved, marked, and served from the cache with byte ranges', async () => {
+  await openApp();
+  await until(() => W.navigator.serviceWorker.controller, 8000, 'service worker in control');
+  const url = manifest.themes.focus.sessions['5'].file;
+  await startSession('focus', 5, 'ocean');
+  const cache = await caches.open('hushwater-audio');
+  let cacheHas = false;
+  await until(() => { cache.match(new URL(url, location.href).href).then(h => cacheHas = !!h); return cacheHas; }, 8000, 'session cached');
+  endSession();
+  pick('theme', 'focus');
+  await until(() => D.querySelector('#lengths input[value="5"]').closest('.chip').classList.contains('saved'), 4000, 'saved dot');
+  ok(!D.querySelector('#lengths input[value="30"]').closest('.chip').classList.contains('saved'), 'unplayed length not marked');
+  const full = await (await cache.match(new URL(url, location.href).href)).arrayBuffer();
+  const res = await W.fetch(url, { headers: { Range: 'bytes=100-199' } });
+  eq(res.status, 206);
+  eq(res.headers.get('Content-Range'), `bytes 100-199/${full.byteLength}`);
+  const part = new Uint8Array(await res.arrayBuffer());
+  eq(Array.from(part), Array.from(new Uint8Array(full.slice(100, 200))));
+  const tail = await W.fetch(url, { headers: { Range: 'bytes=-50' } });
+  eq((await tail.arrayBuffer()).byteLength, 50);
+});
+
+test('share › link preview tags point at a real image', async () => {
+  const og = D.querySelector('meta[property="og:image"]').content;
+  ok(og.startsWith('https://'), 'absolute og:image');
+  const local = og.replace(/^https:\/\/[^/]+\/hushwater\//, '');
+  const res = await fetch(local, { cache: 'no-store' });
+  eq(res.status, 200);
+  const img = new Image(); img.src = local; await img.decode();
+  eq([img.naturalWidth, img.naturalHeight], [1200, 630]);
+  ok(D.querySelector('meta[property="og:title"]').content.includes('Hushwater'), 'og:title');
+  eq(D.querySelector('meta[name="twitter:card"]').content, 'summary_large_image');
 });
 
 // ---------------- runner ----------------
@@ -210,7 +296,7 @@ test('app › playing to the end records the session and shows the done screen',
   }
   const failed = results.filter(r => !r.ok).length;
   out.insertAdjacentHTML('beforeend', `<p><b>${results.length - failed} passed, ${failed} failed</b></p>`);
-  localStorage.removeItem('hushwater.prefs.v1');
+  localStorage.removeItem('hushwater.prefs.v1'); localStorage.removeItem(S.KEY);
   if (location.search.includes('ci')) {
     fetch('/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(results) }).catch(() => { });
   }
