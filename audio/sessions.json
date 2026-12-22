@@ -1,529 +1,1567 @@
 {
-  "voice": "en_GB-cori-high.onnx",
+  "voices": {
+    "heart": {
+      "title": "Heart",
+      "accent": "American",
+      "model": "kokoro:af_heart",
+      "sessions": {
+        "calm": {
+          "5": {
+            "file": "audio/heart/calm-05.m4a?v=d6fe36aa0d",
+            "duration": 300.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 80.28
+              },
+              {
+                "name": "Breathe",
+                "at": 112.84
+              },
+              {
+                "name": "Rest",
+                "at": 203.72
+              },
+              {
+                "name": "Return",
+                "at": 247.95
+              }
+            ]
+          },
+          "10": {
+            "file": "audio/heart/calm-10.m4a?v=c2d0389361",
+            "duration": 600.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 92.95
+              },
+              {
+                "name": "Breathe",
+                "at": 243.26
+              },
+              {
+                "name": "Rest",
+                "at": 464.76
+              },
+              {
+                "name": "Return",
+                "at": 540.0
+              }
+            ]
+          },
+          "15": {
+            "file": "audio/heart/calm-15.m4a?v=ec887f7c48",
+            "duration": 900.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 95.91
+              },
+              {
+                "name": "Breathe",
+                "at": 281.65
+              },
+              {
+                "name": "Rest",
+                "at": 660.66
+              },
+              {
+                "name": "Return",
+                "at": 840.0
+              }
+            ]
+          },
+          "20": {
+            "file": "audio/heart/calm-20.m4a?v=abf1f9070b",
+            "duration": 1200.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 98.89
+              },
+              {
+                "name": "Breathe",
+                "at": 320.38
+              },
+              {
+                "name": "Rest",
+                "at": 907.04
+              },
+              {
+                "name": "Return",
+                "at": 1140.0
+              }
+            ]
+          },
+          "30": {
+            "file": "audio/heart/calm-30.m4a?v=a2f2e47684",
+            "duration": 1800.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 104.93
+              },
+              {
+                "name": "Breathe",
+                "at": 398.99
+              },
+              {
+                "name": "Rest",
+                "at": 1398.19
+              },
+              {
+                "name": "Return",
+                "at": 1740.0
+              }
+            ]
+          }
+        },
+        "focus": {
+          "5": {
+            "file": "audio/heart/focus-05.m4a?v=0ba9b99593",
+            "duration": 300.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 80.27
+              },
+              {
+                "name": "Focus",
+                "at": 112.82
+              },
+              {
+                "name": "Steady",
+                "at": 200.16
+              },
+              {
+                "name": "Return",
+                "at": 254.72
+              }
+            ]
+          },
+          "10": {
+            "file": "audio/heart/focus-10.m4a?v=048dff9d3e",
+            "duration": 600.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 93.24
+              },
+              {
+                "name": "Focus",
+                "at": 246.91
+              },
+              {
+                "name": "Steady",
+                "at": 451.58
+              },
+              {
+                "name": "Return",
+                "at": 546.77
+              }
+            ]
+          },
+          "15": {
+            "file": "audio/heart/focus-15.m4a?v=8d22fb6e4f",
+            "duration": 900.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 97.37
+              },
+              {
+                "name": "Focus",
+                "at": 300.71
+              },
+              {
+                "name": "Steady",
+                "at": 701.91
+              },
+              {
+                "name": "Return",
+                "at": 846.78
+              }
+            ]
+          },
+          "20": {
+            "file": "audio/heart/focus-20.m4a?v=b5998764fd",
+            "duration": 1200.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 100.52
+              },
+              {
+                "name": "Focus",
+                "at": 341.62
+              },
+              {
+                "name": "Steady",
+                "at": 964.15
+              },
+              {
+                "name": "Return",
+                "at": 1146.78
+              }
+            ]
+          },
+          "30": {
+            "file": "audio/heart/focus-30.m4a?v=46e166507e",
+            "duration": 1800.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 107.04
+              },
+              {
+                "name": "Focus",
+                "at": 426.4
+              },
+              {
+                "name": "Steady",
+                "at": 1485.89
+              },
+              {
+                "name": "Return",
+                "at": 1746.77
+              }
+            ]
+          }
+        },
+        "ease": {
+          "5": {
+            "file": "audio/heart/ease-05.m4a?v=900ad76b22",
+            "duration": 300.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 80.99
+              },
+              {
+                "name": "Soften",
+                "at": 115.67
+              },
+              {
+                "name": "Rest",
+                "at": 205.8
+              },
+              {
+                "name": "Return",
+                "at": 248.9
+              }
+            ]
+          },
+          "10": {
+            "file": "audio/heart/ease-10.m4a?v=cbf628136d",
+            "duration": 600.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 93.92
+              },
+              {
+                "name": "Soften",
+                "at": 255.77
+              },
+              {
+                "name": "Rest",
+                "at": 464.3
+              },
+              {
+                "name": "Return",
+                "at": 540.95
+              }
+            ]
+          },
+          "15": {
+            "file": "audio/heart/ease-15.m4a?v=8be1bb814e",
+            "duration": 900.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 98.28
+              },
+              {
+                "name": "Soften",
+                "at": 312.56
+              },
+              {
+                "name": "Rest",
+                "at": 720.62
+              },
+              {
+                "name": "Return",
+                "at": 840.95
+              }
+            ]
+          },
+          "20": {
+            "file": "audio/heart/ease-20.m4a?v=0a894e0c32",
+            "duration": 1200.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 101.53
+              },
+              {
+                "name": "Soften",
+                "at": 354.74
+              },
+              {
+                "name": "Rest",
+                "at": 988.17
+              },
+              {
+                "name": "Return",
+                "at": 1140.95
+              }
+            ]
+          },
+          "30": {
+            "file": "audio/heart/ease-30.m4a?v=2ef2267d77",
+            "duration": 1800.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 108.31
+              },
+              {
+                "name": "Soften",
+                "at": 442.86
+              },
+              {
+                "name": "Rest",
+                "at": 1520.39
+              },
+              {
+                "name": "Return",
+                "at": 1740.95
+              }
+            ]
+          }
+        },
+        "sleep": {
+          "5": {
+            "file": "audio/heart/sleep-05.m4a?v=5a1b3fa2ab",
+            "duration": 300.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 66.38
+              },
+              {
+                "name": "Unwind",
+                "at": 87.68
+              },
+              {
+                "name": "Drift",
+                "at": 205.19
+              }
+            ]
+          },
+          "10": {
+            "file": "audio/heart/sleep-10.m4a?v=b36f8012c3",
+            "duration": 600.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 66.38
+              },
+              {
+                "name": "Unwind",
+                "at": 141.42
+              },
+              {
+                "name": "Drift",
+                "at": 400.14
+              }
+            ]
+          },
+          "15": {
+            "file": "audio/heart/sleep-15.m4a?v=baf53a8997",
+            "duration": 900.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 66.38
+              },
+              {
+                "name": "Unwind",
+                "at": 159.72
+              },
+              {
+                "name": "Drift",
+                "at": 636.1
+              }
+            ]
+          },
+          "20": {
+            "file": "audio/heart/sleep-20.m4a?v=6fdc3e580a",
+            "duration": 1200.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 66.38
+              },
+              {
+                "name": "Unwind",
+                "at": 172.33
+              },
+              {
+                "name": "Drift",
+                "at": 891.97
+              }
+            ]
+          },
+          "30": {
+            "file": "audio/heart/sleep-30.m4a?v=eff631a63b",
+            "duration": 1800.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 66.38
+              },
+              {
+                "name": "Unwind",
+                "at": 202.12
+              },
+              {
+                "name": "Drift",
+                "at": 1387.72
+              }
+            ]
+          }
+        }
+      }
+    },
+    "emma": {
+      "title": "Emma",
+      "accent": "British",
+      "model": "kokoro:bf_emma",
+      "sessions": {
+        "calm": {
+          "5": {
+            "file": "audio/emma/calm-05.m4a?v=04be8fcbd8",
+            "duration": 300.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 78.2
+              },
+              {
+                "name": "Breathe",
+                "at": 109.68
+              },
+              {
+                "name": "Rest",
+                "at": 202.61
+              },
+              {
+                "name": "Return",
+                "at": 249.2
+              }
+            ]
+          },
+          "10": {
+            "file": "audio/emma/calm-10.m4a?v=7534238570",
+            "duration": 600.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 90.37
+              },
+              {
+                "name": "Breathe",
+                "at": 240.92
+              },
+              {
+                "name": "Rest",
+                "at": 464.71
+              },
+              {
+                "name": "Return",
+                "at": 541.5
+              }
+            ]
+          },
+          "15": {
+            "file": "audio/emma/calm-15.m4a?v=5e861f61e9",
+            "duration": 900.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 93.29
+              },
+              {
+                "name": "Breathe",
+                "at": 278.91
+              },
+              {
+                "name": "Rest",
+                "at": 659.97
+              },
+              {
+                "name": "Return",
+                "at": 841.5
+              }
+            ]
+          },
+          "20": {
+            "file": "audio/emma/calm-20.m4a?v=5759d65fb4",
+            "duration": 1200.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 96.26
+              },
+              {
+                "name": "Breathe",
+                "at": 317.54
+              },
+              {
+                "name": "Rest",
+                "at": 906.48
+              },
+              {
+                "name": "Return",
+                "at": 1141.5
+              }
+            ]
+          },
+          "30": {
+            "file": "audio/emma/calm-30.m4a?v=3461fc92e1",
+            "duration": 1800.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 102.3
+              },
+              {
+                "name": "Breathe",
+                "at": 396.09
+              },
+              {
+                "name": "Rest",
+                "at": 1397.72
+              },
+              {
+                "name": "Return",
+                "at": 1741.5
+              }
+            ]
+          }
+        },
+        "focus": {
+          "5": {
+            "file": "audio/emma/focus-05.m4a?v=809f350883",
+            "duration": 300.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 78.17
+              },
+              {
+                "name": "Focus",
+                "at": 109.57
+              },
+              {
+                "name": "Steady",
+                "at": 199.19
+              },
+              {
+                "name": "Return",
+                "at": 255.35
+              }
+            ]
+          },
+          "10": {
+            "file": "audio/emma/focus-10.m4a?v=2a3746966c",
+            "duration": 600.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 90.65
+              },
+              {
+                "name": "Focus",
+                "at": 244.57
+              },
+              {
+                "name": "Steady",
+                "at": 451.52
+              },
+              {
+                "name": "Return",
+                "at": 547.65
+              }
+            ]
+          },
+          "15": {
+            "file": "audio/emma/focus-15.m4a?v=cf31a8dc60",
+            "duration": 900.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 94.79
+              },
+              {
+                "name": "Focus",
+                "at": 298.37
+              },
+              {
+                "name": "Steady",
+                "at": 701.86
+              },
+              {
+                "name": "Return",
+                "at": 847.65
+              }
+            ]
+          },
+          "20": {
+            "file": "audio/emma/focus-20.m4a?v=6632da38d2",
+            "duration": 1200.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 97.92
+              },
+              {
+                "name": "Focus",
+                "at": 339.1
+              },
+              {
+                "name": "Steady",
+                "at": 964.27
+              },
+              {
+                "name": "Return",
+                "at": 1147.65
+              }
+            ]
+          },
+          "30": {
+            "file": "audio/emma/focus-30.m4a?v=3e072036d1",
+            "duration": 1800.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 104.42
+              },
+              {
+                "name": "Focus",
+                "at": 423.65
+              },
+              {
+                "name": "Steady",
+                "at": 1486.22
+              },
+              {
+                "name": "Return",
+                "at": 1747.65
+              }
+            ]
+          }
+        },
+        "ease": {
+          "5": {
+            "file": "audio/emma/ease-05.m4a?v=e5aa168e45",
+            "duration": 300.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 78.88
+              },
+              {
+                "name": "Soften",
+                "at": 112.41
+              },
+              {
+                "name": "Rest",
+                "at": 204.67
+              },
+              {
+                "name": "Return",
+                "at": 249.82
+              }
+            ]
+          },
+          "10": {
+            "file": "audio/emma/ease-10.m4a?v=bfdae26419",
+            "duration": 600.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 91.32
+              },
+              {
+                "name": "Soften",
+                "at": 253.29
+              },
+              {
+                "name": "Rest",
+                "at": 464.06
+              },
+              {
+                "name": "Return",
+                "at": 542.13
+              }
+            ]
+          },
+          "15": {
+            "file": "audio/emma/ease-15.m4a?v=ff98188969",
+            "duration": 900.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 95.66
+              },
+              {
+                "name": "Soften",
+                "at": 309.78
+              },
+              {
+                "name": "Rest",
+                "at": 720.61
+              },
+              {
+                "name": "Return",
+                "at": 842.12
+              }
+            ]
+          },
+          "20": {
+            "file": "audio/emma/ease-20.m4a?v=16c9327113",
+            "duration": 1200.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 98.89
+              },
+              {
+                "name": "Soften",
+                "at": 351.77
+              },
+              {
+                "name": "Rest",
+                "at": 988.31
+              },
+              {
+                "name": "Return",
+                "at": 1142.12
+              }
+            ]
+          },
+          "30": {
+            "file": "audio/emma/ease-30.m4a?v=a562592887",
+            "duration": 1800.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 105.67
+              },
+              {
+                "name": "Soften",
+                "at": 439.85
+              },
+              {
+                "name": "Rest",
+                "at": 1520.56
+              },
+              {
+                "name": "Return",
+                "at": 1742.13
+              }
+            ]
+          }
+        },
+        "sleep": {
+          "5": {
+            "file": "audio/emma/sleep-05.m4a?v=e2ddb7ae24",
+            "duration": 300.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 64.35
+              },
+              {
+                "name": "Unwind",
+                "at": 86.02
+              },
+              {
+                "name": "Drift",
+                "at": 203.46
+              }
+            ]
+          },
+          "10": {
+            "file": "audio/emma/sleep-10.m4a?v=fc182e97bb",
+            "duration": 600.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 64.35
+              },
+              {
+                "name": "Unwind",
+                "at": 139.74
+              },
+              {
+                "name": "Drift",
+                "at": 398.09
+              }
+            ]
+          },
+          "15": {
+            "file": "audio/emma/sleep-15.m4a?v=ce22392873",
+            "duration": 900.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 64.35
+              },
+              {
+                "name": "Unwind",
+                "at": 157.93
+              },
+              {
+                "name": "Drift",
+                "at": 634.42
+              }
+            ]
+          },
+          "20": {
+            "file": "audio/emma/sleep-20.m4a?v=35138008fc",
+            "duration": 1200.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 64.35
+              },
+              {
+                "name": "Unwind",
+                "at": 170.47
+              },
+              {
+                "name": "Drift",
+                "at": 890.52
+              }
+            ]
+          },
+          "30": {
+            "file": "audio/emma/sleep-30.m4a?v=2726d29baa",
+            "duration": 1800.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 64.35
+              },
+              {
+                "name": "Unwind",
+                "at": 200.23
+              },
+              {
+                "name": "Drift",
+                "at": 1386.35
+              }
+            ]
+          }
+        }
+      }
+    },
+    "michael": {
+      "title": "Michael",
+      "accent": "American",
+      "model": "kokoro:am_michael",
+      "sessions": {
+        "calm": {
+          "5": {
+            "file": "audio/michael/calm-05.m4a?v=3e012c22c8",
+            "duration": 300.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 80.05
+              },
+              {
+                "name": "Breathe",
+                "at": 112.21
+              },
+              {
+                "name": "Rest",
+                "at": 203.44
+              },
+              {
+                "name": "Return",
+                "at": 248.1
+              }
+            ]
+          },
+          "10": {
+            "file": "audio/michael/calm-10.m4a?v=4e570625de",
+            "duration": 600.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 92.63
+              },
+              {
+                "name": "Breathe",
+                "at": 243.14
+              },
+              {
+                "name": "Rest",
+                "at": 464.76
+              },
+              {
+                "name": "Return",
+                "at": 540.23
+              }
+            ]
+          },
+          "15": {
+            "file": "audio/michael/calm-15.m4a?v=3545d1306e",
+            "duration": 900.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 95.59
+              },
+              {
+                "name": "Breathe",
+                "at": 281.54
+              },
+              {
+                "name": "Rest",
+                "at": 660.84
+              },
+              {
+                "name": "Return",
+                "at": 840.23
+              }
+            ]
+          },
+          "20": {
+            "file": "audio/michael/calm-20.m4a?v=bff696ea60",
+            "duration": 1200.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 98.57
+              },
+              {
+                "name": "Breathe",
+                "at": 320.26
+              },
+              {
+                "name": "Rest",
+                "at": 907.23
+              },
+              {
+                "name": "Return",
+                "at": 1140.23
+              }
+            ]
+          },
+          "30": {
+            "file": "audio/michael/calm-30.m4a?v=9892236653",
+            "duration": 1800.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 104.61
+              },
+              {
+                "name": "Breathe",
+                "at": 398.89
+              },
+              {
+                "name": "Rest",
+                "at": 1398.36
+              },
+              {
+                "name": "Return",
+                "at": 1740.22
+              }
+            ]
+          }
+        },
+        "focus": {
+          "5": {
+            "file": "audio/michael/focus-05.m4a?v=9d3942bf86",
+            "duration": 300.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 80.05
+              },
+              {
+                "name": "Focus",
+                "at": 112.2
+              },
+              {
+                "name": "Steady",
+                "at": 200.07
+              },
+              {
+                "name": "Return",
+                "at": 254.92
+              }
+            ]
+          },
+          "10": {
+            "file": "audio/michael/focus-10.m4a?v=2032d0314e",
+            "duration": 600.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 92.92
+              },
+              {
+                "name": "Focus",
+                "at": 246.89
+              },
+              {
+                "name": "Steady",
+                "at": 451.73
+              },
+              {
+                "name": "Return",
+                "at": 547.05
+              }
+            ]
+          },
+          "15": {
+            "file": "audio/michael/focus-15.m4a?v=193d64b54d",
+            "duration": 900.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 97.06
+              },
+              {
+                "name": "Focus",
+                "at": 300.67
+              },
+              {
+                "name": "Steady",
+                "at": 702.09
+              },
+              {
+                "name": "Return",
+                "at": 847.05
+              }
+            ]
+          },
+          "20": {
+            "file": "audio/michael/focus-20.m4a?v=6af2a35912",
+            "duration": 1200.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 100.2
+              },
+              {
+                "name": "Focus",
+                "at": 341.56
+              },
+              {
+                "name": "Steady",
+                "at": 964.34
+              },
+              {
+                "name": "Return",
+                "at": 1147.05
+              }
+            ]
+          },
+          "30": {
+            "file": "audio/michael/focus-30.m4a?v=70249a5b2d",
+            "duration": 1800.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 106.73
+              },
+              {
+                "name": "Focus",
+                "at": 426.35
+              },
+              {
+                "name": "Steady",
+                "at": 1486.08
+              },
+              {
+                "name": "Return",
+                "at": 1747.05
+              }
+            ]
+          }
+        },
+        "ease": {
+          "5": {
+            "file": "audio/michael/ease-05.m4a?v=5664b272a5",
+            "duration": 300.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 80.78
+              },
+              {
+                "name": "Soften",
+                "at": 115.11
+              },
+              {
+                "name": "Rest",
+                "at": 205.36
+              },
+              {
+                "name": "Return",
+                "at": 248.8
+              }
+            ]
+          },
+          "10": {
+            "file": "audio/michael/ease-10.m4a?v=9ba9272c33",
+            "duration": 600.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 93.6
+              },
+              {
+                "name": "Soften",
+                "at": 255.73
+              },
+              {
+                "name": "Rest",
+                "at": 464.23
+              },
+              {
+                "name": "Return",
+                "at": 540.92
+              }
+            ]
+          },
+          "15": {
+            "file": "audio/michael/ease-15.m4a?v=bbc59494ec",
+            "duration": 900.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 97.97
+              },
+              {
+                "name": "Soften",
+                "at": 312.49
+              },
+              {
+                "name": "Rest",
+                "at": 720.56
+              },
+              {
+                "name": "Return",
+                "at": 840.92
+              }
+            ]
+          },
+          "20": {
+            "file": "audio/michael/ease-20.m4a?v=cd569e810c",
+            "duration": 1200.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 101.21
+              },
+              {
+                "name": "Soften",
+                "at": 354.68
+              },
+              {
+                "name": "Rest",
+                "at": 988.11
+              },
+              {
+                "name": "Return",
+                "at": 1140.92
+              }
+            ]
+          },
+          "30": {
+            "file": "audio/michael/ease-30.m4a?v=72a3f30063",
+            "duration": 1800.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 107.99
+              },
+              {
+                "name": "Soften",
+                "at": 442.76
+              },
+              {
+                "name": "Rest",
+                "at": 1520.36
+              },
+              {
+                "name": "Return",
+                "at": 1740.93
+              }
+            ]
+          }
+        },
+        "sleep": {
+          "5": {
+            "file": "audio/michael/sleep-05.m4a?v=5d6367cad1",
+            "duration": 300.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 66.1
+              },
+              {
+                "name": "Unwind",
+                "at": 87.7
+              },
+              {
+                "name": "Drift",
+                "at": 204.95
+              }
+            ]
+          },
+          "10": {
+            "file": "audio/michael/sleep-10.m4a?v=39f8081df1",
+            "duration": 600.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 66.1
+              },
+              {
+                "name": "Unwind",
+                "at": 141.36
+              },
+              {
+                "name": "Drift",
+                "at": 399.9
+              }
+            ]
+          },
+          "15": {
+            "file": "audio/michael/sleep-15.m4a?v=c786d4e6f9",
+            "duration": 900.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 66.1
+              },
+              {
+                "name": "Unwind",
+                "at": 159.66
+              },
+              {
+                "name": "Drift",
+                "at": 635.83
+              }
+            ]
+          },
+          "20": {
+            "file": "audio/michael/sleep-20.m4a?v=4fe2e70136",
+            "duration": 1200.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 66.1
+              },
+              {
+                "name": "Unwind",
+                "at": 172.29
+              },
+              {
+                "name": "Drift",
+                "at": 891.65
+              }
+            ]
+          },
+          "30": {
+            "file": "audio/michael/sleep-30.m4a?v=ec454b247b",
+            "duration": 1800.0,
+            "phases": [
+              {
+                "name": "Arrive",
+                "at": 0.0
+              },
+              {
+                "name": "Settle",
+                "at": 66.1
+              },
+              {
+                "name": "Unwind",
+                "at": 202.11
+              },
+              {
+                "name": "Drift",
+                "at": 1387.27
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
   "themes": {
     "calm": {
       "title": "Calm",
-      "blurb": "Settle the mind",
-      "sessions": {
-        "5": {
-          "file": "audio/calm-05.m4a?v=3164a31150",
-          "duration": 300.0,
-          "phases": [
-            {
-              "name": "Arrive",
-              "at": 0.0
-            },
-            {
-              "name": "Settle",
-              "at": 71.19
-            },
-            {
-              "name": "Breathe",
-              "at": 104.04
-            },
-            {
-              "name": "Rest",
-              "at": 200.77
-            },
-            {
-              "name": "Return",
-              "at": 250.72
-            }
-          ]
-        },
-        "10": {
-          "file": "audio/calm-10.m4a?v=66e03b9484",
-          "duration": 600.0,
-          "phases": [
-            {
-              "name": "Arrive",
-              "at": 0.0
-            },
-            {
-              "name": "Settle",
-              "at": 83.14
-            },
-            {
-              "name": "Breathe",
-              "at": 234.48
-            },
-            {
-              "name": "Rest",
-              "at": 463.3
-            },
-            {
-              "name": "Return",
-              "at": 543.33
-            }
-          ]
-        },
-        "15": {
-          "file": "audio/calm-15.m4a?v=fafcb7c75e",
-          "duration": 900.0,
-          "phases": [
-            {
-              "name": "Arrive",
-              "at": 0.0
-            },
-            {
-              "name": "Settle",
-              "at": 86.0
-            },
-            {
-              "name": "Breathe",
-              "at": 271.63
-            },
-            {
-              "name": "Rest",
-              "at": 657.54
-            },
-            {
-              "name": "Return",
-              "at": 843.33
-            }
-          ]
-        },
-        "20": {
-          "file": "audio/calm-20.m4a?v=57ca0cc7b5",
-          "duration": 1200.0,
-          "phases": [
-            {
-              "name": "Arrive",
-              "at": 0.0
-            },
-            {
-              "name": "Settle",
-              "at": 88.93
-            },
-            {
-              "name": "Breathe",
-              "at": 309.81
-            },
-            {
-              "name": "Rest",
-              "at": 904.67
-            },
-            {
-              "name": "Return",
-              "at": 1143.33
-            }
-          ]
-        },
-        "30": {
-          "file": "audio/calm-30.m4a?v=5995d38b44",
-          "duration": 1800.0,
-          "phases": [
-            {
-              "name": "Arrive",
-              "at": 0.0
-            },
-            {
-              "name": "Settle",
-              "at": 94.95
-            },
-            {
-              "name": "Breathe",
-              "at": 387.97
-            },
-            {
-              "name": "Rest",
-              "at": 1396.46
-            },
-            {
-              "name": "Return",
-              "at": 1743.33
-            }
-          ]
-        }
-      }
+      "blurb": "Settle the mind"
     },
     "focus": {
       "title": "Focus",
-      "blurb": "Steady attention",
-      "sessions": {
-        "5": {
-          "file": "audio/focus-05.m4a?v=9053d76049",
-          "duration": 300.0,
-          "phases": [
-            {
-              "name": "Arrive",
-              "at": 0.0
-            },
-            {
-              "name": "Settle",
-              "at": 71.11
-            },
-            {
-              "name": "Focus",
-              "at": 103.71
-            },
-            {
-              "name": "Steady",
-              "at": 198.05
-            },
-            {
-              "name": "Return",
-              "at": 256.21
-            }
-          ]
-        },
-        "10": {
-          "file": "audio/focus-10.m4a?v=0dccd6ccd7",
-          "duration": 600.0,
-          "phases": [
-            {
-              "name": "Arrive",
-              "at": 0.0
-            },
-            {
-              "name": "Settle",
-              "at": 83.37
-            },
-            {
-              "name": "Focus",
-              "at": 237.52
-            },
-            {
-              "name": "Steady",
-              "at": 450.78
-            },
-            {
-              "name": "Return",
-              "at": 548.82
-            }
-          ]
-        },
-        "15": {
-          "file": "audio/focus-15.m4a?v=7c9e030922",
-          "duration": 900.0,
-          "phases": [
-            {
-              "name": "Arrive",
-              "at": 0.0
-            },
-            {
-              "name": "Settle",
-              "at": 87.47
-            },
-            {
-              "name": "Focus",
-              "at": 290.79
-            },
-            {
-              "name": "Steady",
-              "at": 701.6
-            },
-            {
-              "name": "Return",
-              "at": 848.82
-            }
-          ]
-        },
-        "20": {
-          "file": "audio/focus-20.m4a?v=42670f8cbc",
-          "duration": 1200.0,
-          "phases": [
-            {
-              "name": "Arrive",
-              "at": 0.0
-            },
-            {
-              "name": "Settle",
-              "at": 90.56
-            },
-            {
-              "name": "Focus",
-              "at": 331.0
-            },
-            {
-              "name": "Steady",
-              "at": 964.49
-            },
-            {
-              "name": "Return",
-              "at": 1148.82
-            }
-          ]
-        },
-        "30": {
-          "file": "audio/focus-30.m4a?v=d0ef090900",
-          "duration": 1800.0,
-          "phases": [
-            {
-              "name": "Arrive",
-              "at": 0.0
-            },
-            {
-              "name": "Settle",
-              "at": 97.06
-            },
-            {
-              "name": "Focus",
-              "at": 415.41
-            },
-            {
-              "name": "Steady",
-              "at": 1486.57
-            },
-            {
-              "name": "Return",
-              "at": 1748.82
-            }
-          ]
-        }
-      }
+      "blurb": "Steady attention"
     },
     "ease": {
       "title": "Ease",
-      "blurb": "Let stress soften",
-      "sessions": {
-        "5": {
-          "file": "audio/ease-05.m4a?v=965bedc380",
-          "duration": 300.0,
-          "phases": [
-            {
-              "name": "Arrive",
-              "at": 0.0
-            },
-            {
-              "name": "Settle",
-              "at": 71.77
-            },
-            {
-              "name": "Soften",
-              "at": 106.39
-            },
-            {
-              "name": "Rest",
-              "at": 202.04
-            },
-            {
-              "name": "Return",
-              "at": 250.42
-            }
-          ]
-        },
-        "10": {
-          "file": "audio/ease-10.m4a?v=476b097860",
-          "duration": 600.0,
-          "phases": [
-            {
-              "name": "Arrive",
-              "at": 0.0
-            },
-            {
-              "name": "Settle",
-              "at": 84.04
-            },
-            {
-              "name": "Soften",
-              "at": 246.24
-            },
-            {
-              "name": "Rest",
-              "at": 461.41
-            },
-            {
-              "name": "Return",
-              "at": 543.03
-            }
-          ]
-        },
-        "15": {
-          "file": "audio/ease-15.m4a?v=6d95f4470c",
-          "duration": 900.0,
-          "phases": [
-            {
-              "name": "Arrive",
-              "at": 0.0
-            },
-            {
-              "name": "Settle",
-              "at": 88.36
-            },
-            {
-              "name": "Soften",
-              "at": 302.32
-            },
-            {
-              "name": "Rest",
-              "at": 718.27
-            },
-            {
-              "name": "Return",
-              "at": 843.03
-            }
-          ]
-        },
-        "20": {
-          "file": "audio/ease-20.m4a?v=43810768fc",
-          "duration": 1200.0,
-          "phases": [
-            {
-              "name": "Arrive",
-              "at": 0.0
-            },
-            {
-              "name": "Settle",
-              "at": 91.57
-            },
-            {
-              "name": "Soften",
-              "at": 344.08
-            },
-            {
-              "name": "Rest",
-              "at": 986.15
-            },
-            {
-              "name": "Return",
-              "at": 1143.03
-            }
-          ]
-        },
-        "30": {
-          "file": "audio/ease-30.m4a?v=6eb36b3dba",
-          "duration": 1800.0,
-          "phases": [
-            {
-              "name": "Arrive",
-              "at": 0.0
-            },
-            {
-              "name": "Settle",
-              "at": 98.31
-            },
-            {
-              "name": "Soften",
-              "at": 431.76
-            },
-            {
-              "name": "Rest",
-              "at": 1518.7
-            },
-            {
-              "name": "Return",
-              "at": 1743.03
-            }
-          ]
-        }
-      }
+      "blurb": "Let stress soften"
     },
     "sleep": {
       "title": "Sleep",
-      "blurb": "Drift off in bed",
-      "sessions": {
-        "5": {
-          "file": "audio/sleep-05.m4a?v=e92ec8b779",
-          "duration": 300.0,
-          "phases": [
-            {
-              "name": "Arrive",
-              "at": 0.0
-            },
-            {
-              "name": "Settle",
-              "at": 58.83
-            },
-            {
-              "name": "Unwind",
-              "at": 79.76
-            },
-            {
-              "name": "Drift",
-              "at": 202.45
-            }
-          ]
-        },
-        "10": {
-          "file": "audio/sleep-10.m4a?v=ff9b41bbdc",
-          "duration": 600.0,
-          "phases": [
-            {
-              "name": "Arrive",
-              "at": 0.0
-            },
-            {
-              "name": "Settle",
-              "at": 58.83
-            },
-            {
-              "name": "Unwind",
-              "at": 134.32
-            },
-            {
-              "name": "Drift",
-              "at": 398.21
-            }
-          ]
-        },
-        "15": {
-          "file": "audio/sleep-15.m4a?v=3250bab478",
-          "duration": 900.0,
-          "phases": [
-            {
-              "name": "Arrive",
-              "at": 0.0
-            },
-            {
-              "name": "Settle",
-              "at": 58.83
-            },
-            {
-              "name": "Unwind",
-              "at": 152.54
-            },
-            {
-              "name": "Drift",
-              "at": 634.45
-            }
-          ]
-        },
-        "20": {
-          "file": "audio/sleep-20.m4a?v=4cd18f17c5",
-          "duration": 1200.0,
-          "phases": [
-            {
-              "name": "Arrive",
-              "at": 0.0
-            },
-            {
-              "name": "Settle",
-              "at": 58.83
-            },
-            {
-              "name": "Unwind",
-              "at": 165.0
-            },
-            {
-              "name": "Drift",
-              "at": 890.85
-            }
-          ]
-        },
-        "30": {
-          "file": "audio/sleep-30.m4a?v=420b09b7fd",
-          "duration": 1800.0,
-          "phases": [
-            {
-              "name": "Arrive",
-              "at": 0.0
-            },
-            {
-              "name": "Settle",
-              "at": 58.83
-            },
-            {
-              "name": "Unwind",
-              "at": 194.72
-            },
-            {
-              "name": "Drift",
-              "at": 1386.82
-            }
-          ]
-        }
-      }
+      "blurb": "Drift off in bed"
     }
   },
   "ambience": {

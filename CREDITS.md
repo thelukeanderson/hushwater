@@ -1,13 +1,14 @@
 # Credits and third-party notices
 
-## Narration voice
+## Narration voices
 
-The narration in `audio/` was synthesised with [Piper](https://github.com/OHF-Voice/piper1-gpl), using the **cori (en_GB, high)** voice model by Bryce Beattie (<https://brycebeattie.com/files/tts/>).
+The narration in `audio/<voice>/` was generated with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) by hexgrad, using its **af_heart** (Heart), **bf_emma** (Emma) and **am_michael** (Michael) voices.
 
-- The model was trained on public-domain recordings from [LibriVox](https://librivox.org) (model card: <https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_GB/cori/high/MODEL_CARD>).
-- Voice models are distributed in [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices), which is released under the MIT licence.
+- The model weights and voices are released under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0), which allows commercial and public use. The licence places no restrictions on generated audio, and no attribution is required for it; this credit is given as a courtesy.
+- According to its model card, Kokoro was trained only on permissively licensed or non-copyrighted audio: public-domain recordings, audio under licences such as Apache and MIT, CC BY datasets (Koniwa `tnc`, CC BY 3.0; SIWIS, CC BY 4.0), and synthetic audio from large commercial text-to-speech services. No custom voice clones of real people were used.
+- The voices are synthetic. No real person was recorded for Hushwater.
 
-Piper itself is used only as a build tool and is not part of this site.
+Kokoro and its phonemiser (misaki, espeak-ng) are used only as build tools and are not part of this site.
 
 ## Script, bells and sounds
 

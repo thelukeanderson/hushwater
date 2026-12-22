@@ -110,8 +110,8 @@ async function openApp() {
 const $ = id => D.getElementById(id);
 const visible = id => !$(id).hidden;
 function pick(name, value) { D.querySelector(`input[name="${name}"][value="${value}"]`).click(); }
-async function startSession(theme, len, amb) {
-  pick('theme', theme); pick('len', String(len)); pick('amb', amb);
+async function startSession(theme, len, amb, voice = 'heart') {
+  pick('theme', theme); pick('len', String(len)); pick('amb', amb); pick('voice', voice);
   $('begin').click();
   const s = W.__hushwater.session();
   await until(() => s.audio.readyState >= 1, 8000, 'session metadata');
@@ -125,6 +125,7 @@ test('app › home shows stats, defaults and a begin label that follows theme an
   await openApp();
   manifest = await (await fetch('audio/sessions.json', { cache: 'no-store' })).json();
   ok(visible('home') && !visible('player') && !visible('done'), 'home only');
+  ok(D.querySelector('input[name="voice"][value="heart"]').checked, 'first voice is the default');
   eq($('s-sessions').textContent, '0');
   eq($('begin').textContent, 'Begin Calm · 10 min');
   pick('len', '20'); pick('theme', 'sleep');
@@ -134,8 +135,9 @@ test('app › home shows stats, defaults and a begin label that follows theme an
 test('app › theme, length and background choices are remembered', async () => {
   localStorage.removeItem(PREFS);
   await openApp();
-  pick('theme', 'focus'); pick('len', '15'); pick('amb', 'ocean');
+  pick('theme', 'focus'); pick('len', '15'); pick('amb', 'ocean'); pick('voice', 'emma');
   await openApp();
+  ok(D.querySelector('input[name="voice"][value="emma"]').checked, 'voice kept');
   ok(D.querySelector('input[name="theme"][value="focus"]').checked, 'theme kept');
   ok(D.querySelector('input[name="len"][value="15"]').checked, 'length kept');
   ok(D.querySelector('input[name="amb"][value="ocean"]').checked, 'ambience kept');
@@ -152,11 +154,12 @@ test('app › every session and background file loads with the right length', as
   const load = url => new Promise((res, rej) => {
     const a = new Audio(url); a.onloadedmetadata = () => res(a.duration); a.onerror = () => rej(new Error('cannot load ' + url));
   });
-  for (const [theme, t] of Object.entries(manifest.themes))
-    for (const [min, s] of Object.entries(t.sessions)) {
-      const d = await load(s.file);
-      ok(Math.abs(d - min * 60) < 1.5, `${theme} ${min} min file is ${d}s`);
-    }
+  for (const [voice, v] of Object.entries(manifest.voices))
+    for (const [theme, t] of Object.entries(v.sessions))
+      for (const [min, s] of Object.entries(t)) {
+        const d = await load(s.file);
+        ok(Math.abs(d - min * 60) < 1.5, `${voice} ${theme} ${min} min file is ${d}s`);
+      }
   for (const [name, levels] of Object.entries(manifest.ambience))
     for (const url of Object.values(levels)) ok(Math.abs(await load(url) - 64) < 0.5, name + ' loop length');
 });
@@ -177,6 +180,17 @@ test('app › begin opens the player; ending early returns home without counting
   ok(visible('home') && !visible('player'), 'back home');
   eq(W.__hushwater.session(), null);
   eq(S.load(localStorage).sessions, 0);
+});
+
+test('app › each voice plays its own recording of the session', async () => {
+  await openApp();
+  for (const voice of Object.keys(manifest.voices)) {
+    const s = await startSession('ease', 5, 'none', voice);
+    eq(s.voice, voice);
+    ok(s.audio.src.endsWith(manifest.voices[voice].sessions.ease['5'].file), voice + ' file: ' + s.audio.src);
+    eq(s.phases, manifest.voices[voice].sessions.ease['5'].phases);
+    endSession();
+  }
 });
 
 test('app › "keep going" closes the sheet and stays in the session', async () => {
@@ -252,8 +266,8 @@ test('app › finishing a sleep session says "Sleep well."', async () => {
 test('offline › a played session is saved, marked, and served from the cache with byte ranges', async () => {
   await openApp();
   await until(() => W.navigator.serviceWorker.controller, 8000, 'service worker in control');
-  const url = manifest.themes.focus.sessions['5'].file;
-  await startSession('focus', 5, 'ocean');
+  const url = manifest.voices.heart.sessions.focus['5'].file;
+  await startSession('focus', 5, 'ocean', 'heart');
   const cache = await caches.open('hushwater-audio');
   let cacheHas = false;
   await until(() => { cache.match(new URL(url, location.href).href).then(h => cacheHas = !!h); return cacheHas; }, 8000, 'session cached');
@@ -261,6 +275,10 @@ test('offline › a played session is saved, marked, and served from the cache w
   pick('theme', 'focus');
   await until(() => D.querySelector('#lengths input[value="5"]').closest('.chip').classList.contains('saved'), 4000, 'saved dot');
   ok(!D.querySelector('#lengths input[value="30"]').closest('.chip').classList.contains('saved'), 'unplayed length not marked');
+  pick('voice', 'emma');
+  await until(() => !D.querySelector('#lengths input[value="5"]').closest('.chip').classList.contains('saved'), 4000, 'dot cleared for another voice');
+  pick('voice', 'heart');
+  await until(() => D.querySelector('#lengths input[value="5"]').closest('.chip').classList.contains('saved'), 4000, 'dot back for the saved voice');
   const full = await (await cache.match(new URL(url, location.href).href)).arrayBuffer();
   const res = await W.fetch(url, { headers: { Range: 'bytes=100-199' } });
   eq(res.status, 206);
@@ -269,6 +287,19 @@ test('offline › a played session is saved, marked, and served from the cache w
   eq(Array.from(part), Array.from(new Uint8Array(full.slice(100, 200))));
   const tail = await W.fetch(url, { headers: { Range: 'bytes=-50' } });
   eq((await tail.arrayBuffer()).byteLength, 50);
+});
+
+test('offline › saved files the session list no longer names are cleared out', async () => {
+  const cache = await caches.open('hushwater-audio');
+  const stale = new URL('audio/calm-05.m4a?v=0000000000', location.href).href;
+  const kept = new URL(manifest.voices.heart.sessions.focus['5'].file, location.href).href;
+  await cache.put(stale, new Response('old voice', { headers: { 'Content-Type': 'audio/mp4' } }));
+  ok(await cache.match(kept), 'played session still saved from the previous test');
+  await openApp();
+  let gone = false;
+  for (let i = 0; i < 80 && !gone; i++) { gone = !(await cache.match(stale)); if (!gone) await sleep(50); }
+  ok(gone, 'stale file removed');
+  ok(await cache.match(kept), 'current file kept');
 });
 
 test('share › link preview tags point at a real image', async () => {

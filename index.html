@@ -58,6 +58,7 @@ legend{padding:0;margin-bottom:10px;font-size:.85rem;letter-spacing:.08em;text-t
 .chips.theme{grid-template-columns:1fr 1fr}
 .chips.len{grid-template-columns:repeat(5,1fr)}
 .chips.amb{grid-template-columns:repeat(4,1fr)}
+.chips.voice{grid-template-columns:repeat(3,1fr)}
 .chip{position:relative;display:block}
 .chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
 .chip span{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:52px;padding:8px 4px;
@@ -67,6 +68,7 @@ legend{padding:0;margin-bottom:10px;font-size:.85rem;letter-spacing:.08em;text-t
 .chips.theme b{font:500 1.25rem/1.1 var(--serif)}
 .chips.len .chip span{min-height:66px}
 .chips.len b{font:500 1.5rem/1 var(--serif)}
+.chips.voice b{font-weight:500}
 .chip small{font-size:.75rem;color:var(--muted);margin-top:4px}
 .chip input:checked+span{background:var(--sand);border-color:var(--sand);color:var(--sand-ink)}
 .chip input:checked+span small{color:rgba(42,33,22,.72)}
@@ -182,6 +184,15 @@ legend{padding:0;margin-bottom:10px;font-size:.85rem;letter-spacing:.08em;text-t
     </div>
   </fieldset>
 
+  <fieldset>
+    <legend>Voice</legend>
+    <div class="chips voice" id="voices">
+      <label class="chip"><input type="radio" name="voice" value="heart" checked><span><b>Heart</b><small>American</small></span></label>
+      <label class="chip"><input type="radio" name="voice" value="emma"><span><b>Emma</b><small>British</small></span></label>
+      <label class="chip"><input type="radio" name="voice" value="michael"><span><b>Michael</b><small>American</small></span></label>
+    </div>
+  </fieldset>
+
   <div class="spacer"></div>
   <div class="dock">
     <button class="primary" id="begin" type="button">Begin</button>
@@ -260,9 +271,9 @@ legend{padding:0;margin-bottom:10px;font-size:.85rem;letter-spacing:.08em;text-t
     <h3>Offline</h3>
     Each session you play is saved on this device, marked with a small dot, and works without a connection afterwards.
     <h3>Voice</h3>
-    Narration is synthesised with <a href="https://github.com/OHF-Voice/piper1-gpl" rel="noopener">Piper</a> using the
-    “cori” voice model by Bryce Beattie, trained on public-domain recordings from <a href="https://librivox.org" rel="noopener">LibriVox</a>.
-    Voice models from <a href="https://huggingface.co/rhasspy/piper-voices" rel="noopener">rhasspy/piper-voices</a> (MIT).
+    The voices are synthetic; no real person was recorded or cloned. Narration is generated with
+    <a href="https://huggingface.co/hexgrad/Kokoro-82M" rel="noopener">Kokoro-82M</a> by hexgrad,
+    an open text-to-speech model and voices released under the Apache 2.0 licence.
     <h3>Words, bells &amp; sounds</h3>
     The meditation scripts are original to Hushwater. The bells and background sounds are synthesised in code; no samples are used.
     <h3>Not medical advice</h3>
@@ -281,10 +292,11 @@ legend{padding:0;margin-bottom:10px;font-size:.85rem;letter-spacing:.08em;text-t
   var PREFS = 'hushwater.prefs.v1';
   var AUDIO_CACHE = 'hushwater-audio';
   var THEME_TITLES = { calm: 'Calm', focus: 'Focus', ease: 'Ease', sleep: 'Sleep' };
+  var VOICE_TITLES = { heart: 'Heart', emma: 'Emma', michael: 'Michael' };
   var AMB_TITLES = { rain: 'Rain', ocean: 'Ocean', hum: 'Hum' };
   var store = window.localStorage;
   var manifest = null;
-  var session = null; // { theme, minutes, audio, amb, phases, duration, finished }
+  var session = null; // { theme, minutes, voice, audio, amb, phases, duration, finished }
   var timer = null;
 
   // ---------- prefs & stats ----------
@@ -316,22 +328,22 @@ legend{padding:0;margin-bottom:10px;font-size:.85rem;letter-spacing:.08em;text-t
   (function restore() {
     var p = loadPrefs();
     if (p.amb === 'drone') p.amb = 'hum'; // renamed in v2
-    ['theme', 'len', 'amb'].forEach(function (name) {
+    ['theme', 'len', 'amb', 'voice'].forEach(function (name) {
       var el = p[name] && document.querySelector('input[name="' + name + '"][value="' + p[name] + '"]');
       if (el) el.checked = true;
     });
     syncBegin();
   })();
   document.addEventListener('change', function (e) {
-    if (e.target.name === 'len' || e.target.name === 'amb' || e.target.name === 'theme') {
-      savePrefs({ theme: chosen('theme'), len: chosen('len'), amb: chosen('amb') });
+    if (['len', 'amb', 'theme', 'voice'].indexOf(e.target.name) >= 0) {
+      savePrefs({ theme: chosen('theme'), len: chosen('len'), amb: chosen('amb'), voice: chosen('voice') });
       syncBegin();
-      if (e.target.name === 'theme') markSaved();
+      if (e.target.name === 'theme' || e.target.name === 'voice') markSaved();
     }
   });
 
   var manifestReady = fetch('audio/sessions.json').then(function (r) { return r.json(); })
-    .then(function (m) { manifest = m; markSaved(); return m; }).catch(function () { return null; });
+    .then(function (m) { manifest = m; markSaved(); pruneSaved(); return m; }).catch(function () { return null; });
 
   // ---------- offline: keep each played file in the audio cache (sw.js serves it) ----------
   function saveForOffline(url) {
@@ -357,13 +369,35 @@ legend{padding:0;margin-bottom:10px;font-size:.85rem;letter-spacing:.08em;text-t
   }
 
   function markSaved() {
-    var t = manifest && manifest.themes[chosen('theme')];
+    var theme = chosen('theme'), voice = chosen('voice');
     var chips = document.querySelectorAll('#lengths .chip');
-    if (!t || !('caches' in window)) return;
+    if (!manifest || !('caches' in window)) return;
     caches.open(AUDIO_CACHE).then(function (cache) {
       Array.prototype.forEach.call(chips, function (chip) {
-        var s = t.sessions[chip.querySelector('input').value];
+        var s = sessionEntry(voice, theme, chip.querySelector('input').value);
+        if (!s) { chip.classList.remove('saved'); return; }
         cache.match(new URL(s.file, location.href).href).then(function (hit) { chip.classList.toggle('saved', !!hit); });
+      });
+    }).catch(function () { });
+  }
+
+  // Drop saved files the current session list no longer names (older renders, retired voices).
+  function pruneSaved() {
+    if (!manifest || !manifest.voices || !('caches' in window)) return;
+    var keep = {};
+    var add = function (url) { keep[new URL(url, location.href).href] = true; };
+    Object.keys(manifest.voices).forEach(function (v) {
+      var themes = manifest.voices[v].sessions;
+      Object.keys(themes).forEach(function (t) {
+        Object.keys(themes[t]).forEach(function (m) { add(themes[t][m].file); });
+      });
+    });
+    Object.keys(manifest.ambience || {}).forEach(function (k) {
+      Object.keys(manifest.ambience[k]).forEach(function (l) { add(manifest.ambience[k][l]); });
+    });
+    caches.open(AUDIO_CACHE).then(function (cache) {
+      return cache.keys().then(function (reqs) {
+        reqs.forEach(function (req) { if (!keep[req.url]) cache.delete(req); });
       });
     }).catch(function () { });
   }
@@ -490,18 +524,19 @@ legend{padding:0;margin-bottom:10px;font-size:.85rem;letter-spacing:.08em;text-t
     if (!session.fadingOut && dur - t < 10 && !a.paused) { session.fadingOut = true; Amb.fade(0, 8); }
   }
 
-  function sessionEntry(theme, minutes) {
-    return manifest && manifest.themes && manifest.themes[theme] && manifest.themes[theme].sessions[String(minutes)];
+  function sessionEntry(voice, theme, minutes) {
+    var v = manifest && manifest.voices && manifest.voices[voice];
+    return v && v.sessions[theme] && v.sessions[theme][String(minutes)];
   }
 
   function begin() {
-    var theme = chosen('theme'), minutes = Number(chosen('len')), amb = chosen('amb');
-    var entry = sessionEntry(theme, minutes);
-    var file = entry ? entry.file : 'audio/' + theme + '-' + (minutes < 10 ? '0' : '') + minutes + '.m4a';
+    var theme = chosen('theme'), minutes = Number(chosen('len')), amb = chosen('amb'), voice = chosen('voice');
+    var entry = sessionEntry(voice, theme, minutes);
+    var file = entry ? entry.file : 'audio/' + voice + '/' + theme + '-' + (minutes < 10 ? '0' : '') + minutes + '.m4a';
     var audio = new Audio(file);
     audio.preload = 'auto';
     session = {
-      theme: theme, minutes: minutes, audio: audio, amb: amb, finished: false,
+      theme: theme, minutes: minutes, voice: voice, audio: audio, amb: amb, finished: false,
       duration: entry ? entry.duration : minutes * 60,
       phases: entry ? entry.phases : [{ name: 'Arrive', at: 0 }]
     };
@@ -514,7 +549,7 @@ legend{padding:0;margin-bottom:10px;font-size:.85rem;letter-spacing:.08em;text-t
     if (!entry) { // tapped before the session list arrived: fill in the details when it does
       var mine = session;
       manifestReady.then(function (m) {
-        var e = sessionEntry(theme, minutes);
+        var e = sessionEntry(voice, theme, minutes);
         if (e && session === mine) { mine.phases = e.phases; mine.duration = e.duration; tick(); }
         if (session === mine && amb !== 'none' && !Amb.el) saveForOffline(Amb.start(amb, ambLevel()));
       });
@@ -539,7 +574,7 @@ legend{padding:0;margin-bottom:10px;font-size:.85rem;letter-spacing:.08em;text-t
     if ('mediaSession' in navigator) {
       try {
         navigator.mediaSession.metadata = new MediaMetadata({
-          title: THEME_TITLES[theme] + ' · ' + minutes + ' min', artist: 'Hushwater',
+          title: THEME_TITLES[theme] + ' · ' + minutes + ' min', artist: 'Hushwater · ' + VOICE_TITLES[voice],
           artwork: [{ src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }]
         });
         navigator.mediaSession.setActionHandler('play', function () { audio.play(); });

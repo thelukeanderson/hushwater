@@ -10,6 +10,7 @@ A small, free guided meditation that runs in the browser. Pick a theme, choose 5
 
   Each theme settles in the same way, and longer sessions keep the same shape with more silence.
 - **Background sounds:** silence, rain, ocean or a low hum, with Soft, Medium or Loud levels you can change during a session.
+- **Three voices:** Heart (American), Emma (British) or Michael (American), generated with the open, Apache-licensed Kokoro model.
 - **Works offline:** each session you play is saved on the device (marked with a dot) and works without a connection afterwards.
 - **Your practice:** a day streak, total minutes and session count, stored only in this browser.
 - **Made for phones:** big tap targets, lock-screen controls, playback that keeps going with the screen locked, and the screen stays awake during non-sleep sessions. Add it to your home screen and it opens like an app.
@@ -44,38 +45,40 @@ Opening `index.html` straight from disk won't load the session list; serve the f
 | `index.html` | The whole app: screens, player, background sound and volume control |
 | `stats.js` | Streak and minutes logic (pure functions plus localStorage) |
 | `sw.js` | Service worker: offline app files, and saved audio served with byte ranges |
-| `audio/<theme>-NN.m4a` | One continuous track per theme and length, so playback survives a locked screen |
+| `audio/<voice>/<theme>-NN.m4a` | One continuous track per voice, theme and length, so playback survives a locked screen |
 | `audio/ambience/<sound>-<level>.m4a` | Seamless 64-second background loops at three levels (iOS ignores `audio.volume`) |
-| `audio/sessions.json` | Every file's URL (with a content hash), length and phase start times |
+| `audio/sessions.json` | The voices, and every file's URL (with a content hash), length and phase start times |
 | `tools/script.py` | The four scripts and the timeline maths that spaces them out |
-| `tools/build_audio.py` | Renders the tracks with Piper, levels the voice, mixes the bells, renders the loops |
+| `tools/build_audio.py` | The voice list; renders the tracks with Kokoro (or Piper), levels the voice, mixes the bells, renders the loops |
 | `tools/ambience.py` | Synthesises rain, ocean and hum as exactly periodic loops |
 | `tools/make_icons.py`, `tools/og.html`, `tools/make_og.sh` | App icons and the 1200×630 link-preview image |
 | `TODO.md` | Planned work (daily reminders) |
 | `tests.html`, `tests/` | Browser tests and Python timeline tests |
 
-## Changing the words or the voice
+## Changing the words or the voices
 
 Edit the cues in `tools/script.py`, then re-render:
 
 ```sh
-python3 -m venv .venv && .venv/bin/pip install piper-tts
-# a voice model: both the .onnx and the .onnx.json file
-curl -LO https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/cori/high/en_GB-cori-high.onnx
-curl -LO https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/cori/high/en_GB-cori-high.onnx.json
-.venv/bin/python tools/build_audio.py --voice en_GB-cori-high.onnx
+python3 -m venv .venv && .venv/bin/pip install kokoro
+.venv/bin/python tools/build_audio.py              # every voice
+.venv/bin/python tools/build_audio.py --voice emma # just one; the others are kept
 ```
 
-This needs macOS (for `afconvert`) and takes about two minutes. To try a different pace before a full build, render a short sample:
+The first run downloads the Kokoro-82M model (about 330 MB) from Hugging Face. A full build needs macOS (for `afconvert`) and takes several minutes per voice. If importing Kokoro fails with `torch.jit has no attribute script`, remove an incompatible spaCy plugin: `.venv/bin/pip uninstall -y spacy-curated-transformers curated-transformers`.
+
+To try a pace before a full build, render a short sample (one WAV per voice):
 
 ```sh
-.venv/bin/python tools/build_audio.py --voice en_GB-cori-high.onnx --length-scale 1.5 --sample sample.wav
-afplay sample.wav
+.venv/bin/python tools/build_audio.py --voice heart --pace 0.75 --sample sample.wav
+afplay sample-heart.wav
 ```
 
-The defaults are at the top of `tools/build_audio.py`: `LENGTH_SCALE` (pace), `SENTENCE_GAP`, the voice loudness, the bell volumes and the three background levels. If a 5-minute session can't fit the lines, the build stops and tells you by how many seconds; mark lines with `min_minutes` to keep them out of shorter sessions.
+The voices are listed in `VOICES` at the top of `tools/build_audio.py`, each with its Kokoro voice name and pace. The other defaults sit next to it: `SENTENCE_GAP`, the voice loudness, the bell volumes and the three background levels. Background loops are only re-rendered when missing or with `--ambience`. If a 5-minute session can't fit the lines, the build stops and tells you by how many seconds; mark lines with `min_minutes` to keep them out of shorter sessions.
 
-**Before switching voices, check the licence on the voice's model card.** Many Piper voices are trained on non-commercial or research-only datasets and aren't suitable for a public site. `cori` (en_GB) and `kristin` (en_US) are trained on public-domain LibriVox recordings.
+**To add or swap a voice:** add an entry to `VOICES`, add a matching chip under "Voice" in `index.html` (and its name to `VOICE_TITLES`), run the build for that voice, and update `CREDITS.md` and the About sheet. The tests check that the app's chips match the built voices. Piper voices also work (`engine="piper"`, `pip install piper-tts`, with the model in `--models`).
+
+**Check the licence before adding a voice.** Kokoro's voices are Apache 2.0. Among Piper voices, many are trained on non-commercial or research-only datasets and aren't suitable for a public site; `cori` (en_GB), `kristin`, `ljspeech`, `norman` and `john` (en_US) are trained on public-domain recordings.
 
 ## Tests
 

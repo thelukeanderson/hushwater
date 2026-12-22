@@ -103,13 +103,33 @@ class ManifestTests(unittest.TestCase):
         self.assertRegex(url, r"\?v=[0-9a-f]{10}$", "every URL carries a content hash")
         self.assertTrue(os.path.isfile(os.path.join(ROOT, url.split("?")[0])), url)
 
+    def test_manifest_offers_the_voices_in_build_order(self):
+        with open(os.path.join(ROOT, "tools", "build_audio.py")) as f:
+            build = f.read()
+        self.assertTrue(self.manifest["voices"], "at least one voice")
+        positions = [build.index(f'"{v}": dict(') for v in self.manifest["voices"]]
+        self.assertEqual(positions, sorted(positions))
+        self.assertEqual(list(self.manifest["themes"]), list(script.THEMES))
+
     def test_manifest_lists_every_session_and_its_file(self):
-        for theme, m in every_session():
-            with self.subTest(theme=theme, minutes=m):
-                entry = self.manifest["themes"][theme]["sessions"][str(m)]
-                self.assertEqual(entry["duration"], m * 60)
-                self.file_exists(entry["file"])
-                self.assertEqual(tuple(p["name"] for p in entry["phases"]), script.THEMES[theme]["phases"])
+        for voice, v in self.manifest["voices"].items():
+            self.assertTrue(v["title"] and v["accent"] and v["model"], voice)
+            for theme, m in every_session():
+                with self.subTest(voice=voice, theme=theme, minutes=m):
+                    entry = v["sessions"][theme][str(m)]
+                    self.assertEqual(entry["duration"], m * 60)
+                    self.file_exists(entry["file"])
+                    self.assertTrue(entry["file"].startswith(f"audio/{voice}/"), entry["file"])
+                    self.assertEqual(tuple(p["name"] for p in entry["phases"]), script.THEMES[theme]["phases"])
+
+    def test_the_app_offers_exactly_the_built_voices(self):
+        import re
+        with open(os.path.join(ROOT, "index.html")) as f:
+            html = f.read()
+        chips = re.findall(r'name="voice" value="([a-z_]+)"', html)
+        self.assertEqual(chips, list(self.manifest["voices"]))
+        for voice, v in self.manifest["voices"].items():
+            self.assertIn(f"<b>{v['title']}</b><small>{v['accent']}</small>", html)
 
     def test_every_background_sound_has_three_levels(self):
         self.assertEqual(sorted(self.manifest["ambience"]), ["hum", "ocean", "rain"])
@@ -119,7 +139,8 @@ class ManifestTests(unittest.TestCase):
                 self.file_exists(url)
 
     def test_no_stray_audio_files(self):
-        listed = {e["file"].split("?")[0] for t in self.manifest["themes"].values() for e in t["sessions"].values()}
+        listed = {e["file"].split("?")[0] for v in self.manifest["voices"].values()
+                  for t in v["sessions"].values() for e in t.values()}
         listed |= {u.split("?")[0] for lv in self.manifest["ambience"].values() for u in lv.values()}
         on_disk = set()
         for d, _, files in os.walk(os.path.join(ROOT, "audio")):
